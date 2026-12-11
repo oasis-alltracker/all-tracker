@@ -58,7 +58,13 @@ export default function TasksStep({
   useEffect(() => {
     if (full) Keyboard.dismiss();
   }, [full]);
-  const remove = (task) => setTasks(tasks.filter((x) => x !== task));
+
+  const remove = (task) => {
+    // At the cap the field is hidden, so any draft is stale: iOS can resend
+    // the last task's text as the field goes away. Don't bring it back.
+    if (full) setDraft("");
+    setTasks(tasks.filter((x) => x !== task));
+  };
 
   return (
     <StepLayout
