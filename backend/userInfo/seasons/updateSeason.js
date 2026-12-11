@@ -73,10 +73,11 @@ class UpdateSeason {
   }
 
   async getSeason(email, seasonID) {
-    const response = await this.DB.getItem({
-      PK: `${email}-season`,
-      SK: seasonID,
-    });
+    // Consistent, since the app may have created this season a moment ago.
+    const response = await this.DB.getItem(
+      { PK: `${email}-season`, SK: seasonID },
+      true,
+    );
     return response?.Item;
   }
 

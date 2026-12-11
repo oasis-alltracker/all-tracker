@@ -363,3 +363,41 @@ describe("createSeason: ending the previous season", () => {
     expect(db.putItem).not.toHaveBeenCalled();
   });
 });
+
+describe("consistent reads, for a season created a moment ago", () => {
+  const body = { intention: "Clarity", intentionConfirmedAt: "20261210" };
+
+  it("are used to find the season and the user's current season ID", async () => {
+    const db = mockDB();
+    await update(db, CURRENT, body);
+
+    expect(db.getItem.mock.calls).toEqual([
+      [seasonKey(CURRENT), true],
+      [userKey, true],
+    ]);
+  });
+
+  it.each([
+    ["updating a season", (db) => update(db, CURRENT, body)],
+    [
+      "starting a season",
+      (db) =>
+        new CreateSeason(db).createSeason(user, {
+          season: "restoring",
+          dateStamp: "20261210",
+        }),
+    ],
+  ])("are used for the createdAt fallback when %s", async (label, run) => {
+    const db = mockDB({ userRow: {} });
+    await run(db);
+
+    expect(db.getItem).toHaveBeenCalledWith(userKey, true);
+    expect(db.queryAllItems).toHaveBeenCalledWith(
+      "#pk = :pk",
+      { "#pk": "PK" },
+      { ":pk": `${email}-season` },
+      null,
+      true,
+    );
+  });
+});
