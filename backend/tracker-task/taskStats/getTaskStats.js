@@ -1,3 +1,8 @@
+const { LET_GO } = require("../toDos/updateToDo");
+
+// Tasks the user let go of count as neither done nor missed.
+const withoutLetGo = (toDos) => toDos?.filter((toDo) => toDo.status !== LET_GO);
+
 class GetTaskStats {
   constructor(db) {
     this.DB = db;
@@ -125,7 +130,7 @@ class GetTaskStats {
     };
 
     const response = await this.DB.queryItem(expression, names, values);
-    return response?.Items;
+    return withoutLetGo(response?.Items);
   }
   async getNoDueDateToDos(user, isComplete) {
     const expression = "#pk = :pk AND begins_with(#sk, :sk)";
@@ -139,7 +144,7 @@ class GetTaskStats {
     };
 
     const response = await this.DB.queryItem(expression, names, values);
-    return response?.Items;
+    return withoutLetGo(response?.Items);
   }
 
   async getCompleteNoDueDateToDosThisWeekCount(user, sunday, saturday) {

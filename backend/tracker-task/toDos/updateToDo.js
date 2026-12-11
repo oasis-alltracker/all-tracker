@@ -1,3 +1,5 @@
+const LET_GO = "letGo";
+
 class UpdateToDo {
   constructor(db) {
     this.DB = db;
@@ -35,18 +37,28 @@ class UpdateToDo {
     const deleteKey = { PK: `${email}-toDo`, SK: `${toDoID}` };
     await this.DB.deleteItem(deleteKey);
 
+    // "Let it go": a task the user decided not to do. Saved as complete so the
+    // live app, which only knows done and not done, takes it off the list too.
+    // Unticking it (a later update without the status) brings it back.
+    const isLetGo = toDo.status === LET_GO;
+    const isComplete = isLetGo ? true : toDo.isComplete;
+
     const data = {
       PK: `${email}-toDo`,
-      SK: `${toDo.isComplete}-${toDo.dateStamp}-${toDo.toDoID}`,
+      SK: `${isComplete}-${toDo.dateStamp}-${toDo.toDoID}`,
       description: toDo.description,
       name: toDo.name,
       toDoID: toDo.toDoID,
       dateStamp: toDo.dateStamp,
-      isComplete: toDo.isComplete,
+      isComplete: isComplete,
       completionDate: completionDate,
     };
+    if (isLetGo) {
+      data.status = LET_GO;
+    }
 
     await this.DB.putItem(data);
   }
 }
 module.exports = UpdateToDo;
+module.exports.LET_GO = LET_GO;

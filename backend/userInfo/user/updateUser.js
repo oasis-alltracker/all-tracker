@@ -1,3 +1,15 @@
+const { isDateStamp } = require("../../utils/validation");
+
+// Days, as the app's own "YYYYMMDD" app day:
+//   lastOpenedAppDay        when the app was last opened (welcome back trigger)
+//   lastReturnedAppDay      the last return after time away (return prompt)
+//   intentionCheckInShownOn when the journal card last showed the check-in
+const DAY_FIELDS = [
+  "lastOpenedAppDay",
+  "lastReturnedAppDay",
+  "intentionCheckInShownOn",
+];
+
 // Only these user attributes can be set through PUT v1/user. Anything else in
 // the body is ignored (season is owned by v1/seasons).
 const ALLOWED_FIELDS = [
@@ -6,6 +18,7 @@ const ALLOWED_FIELDS = [
   "taskPreference",
   "nutritionPath",
   "name",
+  ...DAY_FIELDS,
 ];
 
 // The name the app greets the user by ("Good morning, [Name]").
@@ -27,10 +40,19 @@ class UpdateUser {
   async updateUser(user, body) {
     const fields = ALLOWED_FIELDS.filter((field) => body?.[field] !== undefined);
     const invalidName = body?.name !== undefined && !isValidName(body.name);
-    if (fields.length === 0 || invalidName) {
+    const invalidDay = DAY_FIELDS.some(
+      (field) => body?.[field] !== undefined && !isDateStamp(body[field]),
+    );
+    if (fields.length === 0 || invalidName || invalidDay) {
       return {
         statusCode: 400,
-        body: JSON.stringify(invalidName ? "Invalid name" : "No updatable fields"),
+        body: JSON.stringify(
+          invalidName
+            ? "Invalid name"
+            : invalidDay
+              ? "Invalid date"
+              : "No updatable fields",
+        ),
         headers: {
           "Access-Control-Allow-Origin": "*",
           "Access-Control-Allow-Credentials": true,

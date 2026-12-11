@@ -113,4 +113,37 @@ describe("updateUser", () => {
     expect(response.statusCode).toBe(400);
     expect(db.updateItem).not.toHaveBeenCalled();
   });
+
+  it.each([
+    "lastOpenedAppDay",
+    "lastReturnedAppDay",
+    "intentionCheckInShownOn",
+  ])("saves %s as the app's own day", async (field) => {
+    const db = mockDB();
+    const response = await new UpdateUser(db).updateUser(user, {
+      [field]: "20261210",
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(db.updateItem).toHaveBeenCalledWith(
+      `SET #${field} = :${field}`,
+      key,
+      { [`#${field}`]: field },
+      { [`:${field}`]: "20261210" },
+    );
+  });
+
+  it.each([["2026-12-10T15:00:00.000Z"], ["2026-12-10"], [20261210], [null], [""]])(
+    "rejects the day %j with 400 and writes nothing",
+    async (lastOpenedAppDay) => {
+      const db = mockDB();
+      const response = await new UpdateUser(db).updateUser(user, {
+        lastOpenedAppDay,
+      });
+
+      expect(response.statusCode).toBe(400);
+      expect(JSON.parse(response.body)).toBe("Invalid date");
+      expect(db.updateItem).not.toHaveBeenCalled();
+    },
+  );
 });

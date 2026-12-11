@@ -106,7 +106,19 @@ Authorization: Bearer token
 }
 ###
 
-//Update any subset of: isSetupComplete, trackingPreferences, taskPreference, nutritionPath, name.
+//Save days the app keeps track of (each is the user's app day, YYYYMMDD; send any subset).
+PUT https://8svmwrf55j.execute-api.ca-central-1.amazonaws.com/dev/v1/user
+Authorization: Bearer token
+
+{
+    "lastOpenedAppDay": "20261210",
+    "lastReturnedAppDay": "20261210",
+    "intentionCheckInShownOn": "20261210"
+}
+###
+
+//Update any subset of: isSetupComplete, trackingPreferences, taskPreference, nutritionPath, name,
+//lastOpenedAppDay, lastReturnedAppDay, intentionCheckInShownOn.
 PUT https://8svmwrf55j.execute-api.ca-central-1.amazonaws.com/dev/v1/user
 Authorization: Bearer token
 
@@ -141,13 +153,54 @@ GET https://8svmwrf55j.execute-api.ca-central-1.amazonaws.com/dev/v1/seasons?sta
 Authorization: Bearer token
 ###
 
-//Start a new season (also sets season + seasonStartedAt on the user).
+//Start a new season. Ends the previous one on dateStamp, and sets season, seasonStartedAt
+//and seasonID on the user (clearing the last season's intention from there).
 POST https://8svmwrf55j.execute-api.ca-central-1.amazonaws.com/dev/v1/seasons
 Authorization: Bearer token
 
 {
     "season": "building",
     "dateStamp": "20261112"
+}
+###
+
+//Set or edit a season's intention (up to 40 characters, one line). intentionConfirmedAt is the
+//user's app day. On the current season, the user's copy is updated too.
+PUT https://8svmwrf55j.execute-api.ca-central-1.amazonaws.com/dev/v1/seasons/20261112-6c6021b0-a7fc-11ed-bdb0-bbf5057b4e83
+Authorization: Bearer token
+
+{
+    "intention": "Steadier mornings",
+    "intentionConfirmedAt": "20261210"
+}
+###
+
+//Clear the intention (its history is kept).
+PUT https://8svmwrf55j.execute-api.ca-central-1.amazonaws.com/dev/v1/seasons/20261112-6c6021b0-a7fc-11ed-bdb0-bbf5057b4e83
+Authorization: Bearer token
+
+{
+    "intention": null,
+    "intentionConfirmedAt": "20261210"
+}
+###
+
+//Confirm ("Keep", or "Yes, still Building"). Works with no intention set.
+PUT https://8svmwrf55j.execute-api.ca-central-1.amazonaws.com/dev/v1/seasons/20261112-6c6021b0-a7fc-11ed-bdb0-bbf5057b4e83
+Authorization: Bearer token
+
+{
+    "intentionConfirmedAt": "20261210"
+}
+###
+
+//Link the journal entries a season opened and closed with (null clears one).
+PUT https://8svmwrf55j.execute-api.ca-central-1.amazonaws.com/dev/v1/seasons/20261112-6c6021b0-a7fc-11ed-bdb0-bbf5057b4e83
+Authorization: Bearer token
+
+{
+    "baselineEntryId": "20261112-6c6021b0-a7fc-11ed-bdb0-bbf5057b4e83",
+    "closeEntryId": null
 }
 ###
 
@@ -494,6 +547,20 @@ Authorization: Bearer token
     "dateStamp": "20230209",
     "description": "Just do it.",
     "isComplete": true,
+    "toDoID": "676dbef0-0684-11ef-994a-f14c127182d3"
+}
+###
+
+//Let a to-do go. Saved as complete plus the status; leave the status out to bring it back.
+PUT https://8svmwrf55j.execute-api.ca-central-1.amazonaws.com/dev/v1/toDos/false-20230209-676dbef0-0684-11ef-994a-f14c127182d3
+Authorization: Bearer token
+
+{
+    "name": "Finish this app",
+    "dateStamp": "20230209",
+    "description": "Just do it.",
+    "isComplete": true,
+    "status": "letGo",
     "toDoID": "676dbef0-0684-11ef-994a-f14c127182d3"
 }
 ###
@@ -919,8 +986,8 @@ GET https://8svmwrf55j.execute-api.ca-central-1.amazonaws.com/dev/v1/journalEntr
 Authorization: Bearer token
 ###
 
-//Create open-writing journal entry (editable).
-//entryType: guided_prompt | dream | free_write
+//Create journal entry.
+//entryType: guided_prompt | dream | free_write | morning_checkin | evening_reflection
 POST https://8svmwrf55j.execute-api.ca-central-1.amazonaws.com/dev/v1/journalEntries
 Authorization: Bearer token
 
@@ -934,24 +1001,22 @@ Authorization: Bearer token
 }
 ###
 
-//Create question-set journal entry (2-3 questions, not editable).
-//entryType: morning_checkin | evening_reflection
+//Create morning check-in. oneThing is optional (up to 60 characters, one line); either it or
+//bodyText is needed.
 POST https://8svmwrf55j.execute-api.ca-central-1.amazonaws.com/dev/v1/journalEntries
 Authorization: Bearer token
 
 {
     "entryType": "morning_checkin",
     "season": "building",
-    "responses": [
-        {"question": "Question one?", "answer": "Answer one."},
-        {"question": "Question two?", "answer": "Answer two."}
-    ],
+    "oneThing": "Call Mom",
+    "bodyText": "Slept well. Feeling ready.",
     "time": "07:15",
     "dateStamp": "20261113"
 }
 ###
 
-//Update journal entry (bodyText only; open-writing entries only, question sets return 400).
+//Update journal entry. Only the text can change (old question sets return 400).
 PUT https://8svmwrf55j.execute-api.ca-central-1.amazonaws.com/dev/v1/journalEntries/20261113-6c6021b0-a7fc-11ed-bdb0-bbf5057b4e83
 Authorization: Bearer token
 
@@ -960,7 +1025,17 @@ Authorization: Bearer token
 }
 ###
 
-//Delete journal entry.
+//Update a morning check-in. Send either line or both; at least one must end up non-empty.
+PUT https://8svmwrf55j.execute-api.ca-central-1.amazonaws.com/dev/v1/journalEntries/20261113-6c6021b0-a7fc-11ed-bdb0-bbf5057b4e83
+Authorization: Bearer token
+
+{
+    "oneThing": "Call Dad",
+    "bodyText": ""
+}
+###
+
+//Delete journal entry. Clears any season that links to it.
 DELETE https://8svmwrf55j.execute-api.ca-central-1.amazonaws.com/dev/v1/journalEntries/20261113-6c6021b0-a7fc-11ed-bdb0-bbf5057b4e83
 Authorization: Bearer token
 ###

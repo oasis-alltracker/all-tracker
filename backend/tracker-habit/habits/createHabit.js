@@ -45,6 +45,10 @@ class CreateHabit {
       pngURL: habit.pngURL,
       status: "active",
       history: [],
+      // A UTC timestamp, which can fall on a different day than the user's. For
+      // the day a habit started, use its first "active" history event and only
+      // fall back to this.
+      createdAt: new Date().toISOString(),
     };
 
     // The relaunch app sends an emoji icon; legacy habits only have pngURL.
