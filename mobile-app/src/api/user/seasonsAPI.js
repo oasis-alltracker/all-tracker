@@ -37,5 +37,16 @@ class SeasonsAPI {
     );
     return response?.data;
   }
+
+  // changes: any of { intention, intentionConfirmedAt, baselineEntryId,
+  // closeEntryId }. intention needs intentionConfirmedAt (the app day).
+  static async updateSeason(token, seasonID, changes) {
+    const headers = {
+      Authorization: `Bearer ${token}`,
+    };
+    const url = API + seasonID;
+
+    await axios.put(url, changes, { headers: headers });
+  }
 }
 export default SeasonsAPI;

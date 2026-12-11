@@ -48,6 +48,7 @@ import {
 //               scrolls and the sheet stops at 80% of the screen height, so
 //               there's room to tap outside. The handle and title swipe it
 //               closed, and so does pulling the list down past its top (iOS)
+//   scrollRef   optional ref to the scrollable body
 //   tray        optional content at the very bottom that the keyboard slides up
 //               over instead of pushing (e.g. an emoji grid), so opening the
 //               keyboard is one small move with no resizing. Not for scrollable
@@ -68,6 +69,7 @@ export default function BottomSheet({
   title,
   subtitle,
   scrollable = false,
+  scrollRef,
   tray,
   trayOpen = true,
   onHidden,
@@ -226,6 +228,7 @@ export default function BottomSheet({
             </View>
           </GestureDetector>
           <ScrollView
+            ref={scrollRef}
             keyboardShouldPersistTaps="handled"
             keyboardDismissMode="on-drag"
             showsVerticalScrollIndicator={false}

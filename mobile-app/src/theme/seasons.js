@@ -10,7 +10,7 @@
 // Do NOT fill these in without product sign-off (see CLAUDE.md "Gaps").
 // The dev gallery highlights every null so the gaps stay visible.
 
-import { getHabits } from "./habits";
+import { getHabits } from "./habits.js"; // extension so unit tests can load it
 
 // Onboarding habit presets: eight per season, in grid order (Habits
 // Onboarding Spec, 2026-11-18). Each set tells its season's story; Journal is
@@ -94,6 +94,8 @@ export const SEASON_KEYS = [
   "restoring",
 ];
 
+// onboarding.steps: the setup screens, in this season's order. The intention
+// always follows the journal (thesis_alignment.md, "Season intention").
 export const seasons = {
   building: {
     key: "building",
@@ -114,7 +116,8 @@ export const seasons = {
       // Season card line: the mock's one-liner (decided 2026-11-15 over
       // Phase 1's longer descriptions).
       description: "Establishing new foundations and patterns",
-      steps: ["habits", "tasks", "journal"],
+      steps: ["habits", "tasks", "journal", "intention"],
+      intentionExamples: ["Steadier mornings", "Strength and sleep"],
       habits: {
         question: "What would you like to make part of who you're becoming?",
         guidance:
@@ -141,7 +144,8 @@ export const seasons = {
     reflectiveNutritionQuestion: null, // TODO(copy): undefined in spec
     onboarding: {
       description: "Already in motion, ready to push further",
-      steps: ["habits", "tasks", "journal"],
+      steps: ["habits", "tasks", "journal", "intention"],
+      intentionExamples: ["Training four days a week", "Finishing what I start"],
       habits: {
         question: "What would you like to make part of who you're becoming?",
         guidance:
@@ -169,7 +173,8 @@ export const seasons = {
     onboarding: {
       description: "Maintaining what works, without pressure",
       // No tasks: Flowing users aren't primarily task-driven (Phase 1).
-      steps: ["habits", "journal"],
+      steps: ["habits", "journal", "intention"],
+      intentionExamples: ["Keeping what's working", "Time outside"],
       habits: {
         question: "What practices are already working for you?",
         guidance:
@@ -186,7 +191,7 @@ export const seasons = {
     emoji: "🔍",
     name: "Understanding",
     greeting: "What are you noticing today?",
-    practiceTitle: "My Intentions",
+    practiceTitle: "My Considerations",
     journalPrompt: "What pattern in your life is asking for your attention?",
     nutritionUnfulfilled: "Notice how food makes you feel.",
     fitnessUnfulfilled: "Your body knows what it needs.",
@@ -196,7 +201,12 @@ export const seasons = {
     onboarding: {
       description: "Going inward, seeking clarity and patterns",
       // Journal leads, as in Restoring (Phase 1).
-      steps: ["journal", "habits"],
+      steps: ["journal", "intention", "habits"],
+      intentionExamples: [
+        "Clarity",
+        "Being honest with myself",
+        "Letting go of perfectionism",
+      ],
       habits: {
         question: "What practices help you feel more like yourself?",
         guidance:
@@ -224,7 +234,12 @@ export const seasons = {
     reflectiveNutritionQuestion: null, // TODO(copy): undefined in spec
     onboarding: {
       description: "A quieter chapter — rest, care, and release",
-      steps: ["journal", "habits"],
+      steps: ["journal", "intention", "habits"],
+      intentionExamples: [
+        "Rest without guilt",
+        "Being gentle with myself",
+        "Letting go of perfectionism",
+      ],
       habits: {
         question:
           "Is there one small thing you'd like to do for yourself each day?",

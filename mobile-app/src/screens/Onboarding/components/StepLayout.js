@@ -39,9 +39,11 @@ import {
 //   footer                   the step's buttons
 //   keyboardFooter           buttons to show instead of `footer` while the keyboard is up
 //                            (tasks: "Done" closes the keyboard, then Continue returns)
-//   liftFooterOnly           for steps short enough to fit above the keyboard: the
-//                            content stays put and only the footer glides up. On short
-//                            screens the step makes room as usual
+//   footerExtra              a quieter button under the footer ("Skip for now")
+//   glide                    for steps with one short field: the page isn't rearranged
+//                            for the keyboard. The footer glides up with it, and the
+//                            content only as far as it needs to stay clear of the
+//                            footer. footerExtra is left behind the keyboard
 //   ignoreKeyboard           for steps that only type inside a sheet. Otherwise the step
 //                            would rearrange itself behind the sheet, and the layout
 //                            animation KeyboardAvoidingView sets off is app-wide, so it
@@ -61,28 +63,36 @@ export default function StepLayout({
   onBack,
   footer,
   keyboardFooter,
-  liftFooterOnly = false,
+  footerExtra,
+  glide = false,
   ignoreKeyboard = false,
   children,
 }) {
   const styles = useStyles();
   const short = useWindowDimensions().height < SHORT_SCREEN_HEIGHT;
-  const lifts = liftFooterOnly && !short && Platform.OS === "ios";
-  const still = ignoreKeyboard || lifts; // the step doesn't rearrange itself
+  const glides = glide && Platform.OS === "ios";
+  const still = ignoreKeyboard || glides; // the step doesn't rearrange itself
   const keyboard = useKeyboardVisible() && !still;
 
   const { bottom } = useSafeAreaInsets();
   const keyboardHeight = useKeyboardHeight();
-  const footerStyle = useAnimatedStyle(() => ({
-    transform: [
-      {
-        translateY: lifts ? -Math.max(0, keyboardHeight.value - bottom) : 0,
-      },
-    ],
-  }));
-
   const [viewportHeight, setViewportHeight] = useState(0);
   const [contentHeight, setContentHeight] = useState(0);
+  const [naturalHeight, setNaturalHeight] = useState(0); // glide: unstretched
+  const [extraHeight, setExtraHeight] = useState(0);
+
+  const covered = bottom + (footerExtra ? extraHeight : 0);
+  const footerStyle = useAnimatedStyle(() => {
+    const lift = glides ? Math.max(0, keyboardHeight.value - covered) : 0;
+    return { transform: [{ translateY: -lift }] };
+  });
+  const spare = viewportHeight - naturalHeight - CONTENT_BOTTOM;
+  const contentStyle = useAnimatedStyle(() => {
+    const lift = glides ? Math.max(0, keyboardHeight.value - covered) : 0;
+    const shift = Math.max(0, Math.min(lift, lift - spare));
+    return { transform: [{ translateY: -shift }] };
+  });
+
   const overflows = viewportHeight > 0 && contentHeight > viewportHeight + 1;
 
   // Latch compact on the first real overflow. Ignored while the keyboard is
@@ -94,6 +104,7 @@ export default function StepLayout({
   const compact = short || overflowed;
 
   const layout = { compact, keyboard };
+  const body = typeof children === "function" ? children(layout) : children;
   const shownFooter = keyboard && keyboardFooter ? keyboardFooter : footer;
 
   return (
@@ -132,7 +143,16 @@ export default function StepLayout({
             onLayout={(e) => setViewportHeight(e.nativeEvent.layout.height)}
             onContentSizeChange={(w, h) => setContentHeight(h)}
           >
-            {typeof children === "function" ? children(layout) : children}
+            {glides ? (
+              <Animated.View
+                style={contentStyle}
+                onLayout={(e) => setNaturalHeight(e.nativeEvent.layout.height)}
+              >
+                {body}
+              </Animated.View>
+            ) : (
+              body
+            )}
           </ScrollView>
           {shownFooter ? (
             <Animated.View
@@ -143,6 +163,13 @@ export default function StepLayout({
               ]}
             >
               {shownFooter}
+              {footerExtra ? (
+                <View
+                  onLayout={(e) => setExtraHeight(e.nativeEvent.layout.height)}
+                >
+                  {footerExtra}
+                </View>
+              ) : null}
             </Animated.View>
           ) : null}
         </KeyboardAvoidingView>
@@ -159,13 +186,14 @@ export function StepHeader({
   question,
   guidance,
   hideWithKeyboard = false,
+  tight = false, // something sits close above and below it
 }) {
   const styles = useStyles();
   const { compact, keyboard } = useStepLayout();
   if (keyboard && hideWithKeyboard) return null;
 
   return (
-    <View style={[styles.header, (compact || keyboard) && styles.headerTight]}>
+    <View style={[styles.header, (compact || keyboard) && styles.headerTight, tight && styles.headerSnug]}>
       {label && !keyboard ? <Text style={styles.label}>{label}</Text> : null}
       <Text style={styles.question} accessibilityRole="header">
         {question}
@@ -180,6 +208,7 @@ export function StepHeader({
 }
 
 const PAD_H = 28; // the mock's screen gutter
+const CONTENT_BOTTOM = 16;
 
 const useStyles = makeStyles((t) => ({
   screen: { flex: 1, backgroundColor: t.colors.background },
@@ -204,7 +233,7 @@ const useStyles = makeStyles((t) => ({
   back: { ...t.text.navBack, color: t.colors.textMuted },
   pressed: { opacity: 0.5 },
   // flexGrow lets a step fill the screen (e.g. the journal box) when it fits.
-  content: { flexGrow: 1, paddingHorizontal: PAD_H, paddingBottom: t.sp.lg },
+  content: { flexGrow: 1, paddingHorizontal: PAD_H, paddingBottom: CONTENT_BOTTOM },
   footer: {
     paddingHorizontal: PAD_H,
     paddingTop: t.sp.sm,
@@ -212,6 +241,7 @@ const useStyles = makeStyles((t) => ({
   },
   footerShort: { paddingBottom: t.sp.sm },
   header: { paddingTop: t.sp.xxl, marginBottom: t.sp.xxl },
+  headerSnug: { paddingTop: t.sp.lg, marginBottom: t.sp.xs },
   headerTight: { paddingTop: t.sp.sm, marginBottom: t.sp.lg },
   label: {
     ...t.text.onboardingLabel,
