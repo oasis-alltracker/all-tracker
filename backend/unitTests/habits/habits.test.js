@@ -42,6 +42,15 @@ describe("createHabit", () => {
     });
   });
 
+  it("stamps when the habit was created", async () => {
+    const db = mockDB();
+    await new CreateHabit(db).createHabit(user, { name: "Read" });
+
+    expect(db.putItem.mock.calls[0][0].createdAt).toMatch(
+      /^\d{4}-\d{2}-\d{2}T.*Z$/,
+    );
+  });
+
   it("records the starting season and day when sent", async () => {
     const db = mockDB();
     await new CreateHabit(db).createHabit(user, {

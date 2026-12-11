@@ -1,4 +1,5 @@
 const { v1: uuidv1 } = require("uuid");
+const { getCurrentSeasonID } = require("../../utils/currentSeason");
 
 const SEASONS = [
   "building",
@@ -26,8 +27,10 @@ class CreateSeason {
     }
 
     try {
+      // Ended first, so a failure part way can simply be retried.
+      await this.endPreviousSeason(user.email, body);
       const response = await this.createEntry(user.email, body);
-      await this.updateCurrentSeason(user.email, body);
+      await this.updateCurrentSeason(user.email, body, response.ID);
 
       return {
         statusCode: 200,
@@ -50,7 +53,32 @@ class CreateSeason {
     }
   }
 
-  // Append-only history row. A season ends when the next one starts.
+  // A season ends on the day the next one starts.
+  async endPreviousSeason(email, season) {
+    const previousID = await getCurrentSeasonID(this.DB, email);
+    if (!previousID) {
+      return;
+    }
+    const key = { PK: `${email}-season`, SK: previousID };
+    const names = { "#endedAt": "endedAt" };
+    const values = { ":endedAt": season.dateStamp };
+    try {
+      await this.DB.updateItem(
+        "SET #endedAt = :endedAt",
+        key,
+        names,
+        values,
+        "attribute_exists(PK)",
+      );
+    } catch (e) {
+      // A missing row has nothing to end.
+      if (e?.name !== "ConditionalCheckFailedException") {
+        throw e;
+      }
+    }
+  }
+
+  // One history row per season. updateSeason fills in the rest as it goes.
   async createEntry(email, season) {
     const seasonID = uuidv1();
 
@@ -70,17 +98,22 @@ class CreateSeason {
   }
 
   // Current season is copied onto the user row so GET v1/user has it at app load.
-  async updateCurrentSeason(email, season) {
+  // Its intention is copied there too (updateSeason), so a new season clears it.
+  async updateCurrentSeason(email, season, seasonID) {
     const key = { PK: `${email}`, SK: `${email}` };
     const expression =
-      "SET #season = :season, #seasonStartedAt = :seasonStartedAt";
+      "SET #season = :season, #seasonStartedAt = :seasonStartedAt, #seasonID = :seasonID REMOVE #intention, #intentionConfirmedAt";
     const names = {
       "#season": "season",
       "#seasonStartedAt": "seasonStartedAt",
+      "#seasonID": "seasonID",
+      "#intention": "intention",
+      "#intentionConfirmedAt": "intentionConfirmedAt",
     };
     const values = {
       ":season": season.season,
       ":seasonStartedAt": season.dateStamp,
+      ":seasonID": seasonID,
     };
     const condition = "attribute_exists(PK)";
     await this.DB.updateItem(expression, key, names, values, condition);

@@ -6,6 +6,8 @@ function mockDB() {
     putItem: jest.fn().mockResolvedValue({}),
     updateItem: jest.fn().mockResolvedValue(),
     queryItem: jest.fn().mockResolvedValue({ Items: [] }),
+    queryAllItems: jest.fn().mockResolvedValue([]),
+    getItem: jest.fn().mockResolvedValue({}),
   };
 }
 
@@ -31,15 +33,19 @@ describe("createSeason", () => {
       db.updateItem.mock.calls[0];
     expect(key).toEqual({ PK: "test@example.com", SK: "test@example.com" });
     expect(expression).toBe(
-      "SET #season = :season, #seasonStartedAt = :seasonStartedAt",
+      "SET #season = :season, #seasonStartedAt = :seasonStartedAt, #seasonID = :seasonID REMOVE #intention, #intentionConfirmedAt",
     );
     expect(names).toEqual({
       "#season": "season",
       "#seasonStartedAt": "seasonStartedAt",
+      "#seasonID": "seasonID",
+      "#intention": "intention",
+      "#intentionConfirmedAt": "intentionConfirmedAt",
     });
     expect(values).toEqual({
       ":season": "leveling_up",
       ":seasonStartedAt": "20261112",
+      ":seasonID": row.SK,
     });
     expect(condition).toBe("attribute_exists(PK)");
 

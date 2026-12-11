@@ -1,41 +1,47 @@
 const { v1: uuidv1 } = require("uuid");
 const { SEASONS } = require("../../userInfo/seasons/createSeason");
 
-// Open writing: one prompt (optional) and free text in bodyText. Editable.
-const OPEN_ENTRY_TYPES = ["guided_prompt", "dream", "free_write"];
-// Question sets: 2-3 { question, answer } pairs in responses. Not editable.
-const QUESTION_ENTRY_TYPES = ["morning_checkin", "evening_reflection"];
-const ENTRY_TYPES = [...OPEN_ENTRY_TYPES, ...QUESTION_ENTRY_TYPES];
+const {
+  isDateStamp,
+  isShortLine,
+  isBlank,
+} = require("../../utils/validation");
 
-function isNonEmptyString(value) {
-  return typeof value === "string" && value.trim() !== "";
-}
+// Every type is open writing: one prompt (optional) and free text in bodyText.
+const ENTRY_TYPES = [
+  "guided_prompt",
+  "dream",
+  "free_write",
+  "morning_checkin",
+  "evening_reflection",
+];
 
-function isValidResponses(responses) {
-  return (
-    Array.isArray(responses) &&
-    responses.length >= 2 &&
-    responses.length <= 3 &&
-    responses.every(
-      (response) =>
-        isNonEmptyString(response?.question) &&
-        typeof response?.answer === "string",
-    ) &&
-    responses.some((response) => isNonEmptyString(response.answer))
-  );
+// "What's one thing for today?": one optional line on the morning check-in,
+// which may hold only that line and no bodyText.
+const ONE_THING_ENTRY_TYPE = "morning_checkin";
+const MAX_ONE_THING_LENGTH = 60;
+
+function isValidOneThing(oneThing) {
+  return oneThing === null || isShortLine(oneThing, MAX_ONE_THING_LENGTH);
 }
 
 function isValidJournalEntry(body) {
-  if (!SEASONS.includes(body?.season) || !/^\d{8}$/.test(body?.dateStamp)) {
+  if (
+    !SEASONS.includes(body?.season) ||
+    !isDateStamp(body.dateStamp) ||
+    !ENTRY_TYPES.includes(body.entryType) ||
+    body.responses !== undefined // the old question sets
+  ) {
     return false;
   }
-  if (OPEN_ENTRY_TYPES.includes(body.entryType)) {
-    return isNonEmptyString(body.bodyText) && body.responses === undefined;
+  if (body.entryType !== ONE_THING_ENTRY_TYPE) {
+    return !isBlank(body.bodyText) && body.oneThing === undefined;
   }
-  if (QUESTION_ENTRY_TYPES.includes(body.entryType)) {
-    return isValidResponses(body.responses) && body.bodyText === undefined;
-  }
-  return false;
+  return (
+    (body.bodyText === undefined || typeof body.bodyText === "string") &&
+    (body.oneThing === undefined || isValidOneThing(body.oneThing)) &&
+    !(isBlank(body.bodyText) && isBlank(body.oneThing))
+  );
 }
 
 class CreateJournalEntry {
@@ -91,14 +97,12 @@ class CreateJournalEntry {
       createdAt: new Date().toISOString(),
     };
 
-    if (QUESTION_ENTRY_TYPES.includes(journalEntry.entryType)) {
-      data.responses = journalEntry.responses.map((response) => ({
-        question: response.question,
-        answer: response.answer,
-      }));
-    } else {
-      data.promptText = journalEntry.promptText ?? null;
-      data.bodyText = journalEntry.bodyText;
+    data.promptText = journalEntry.promptText ?? null;
+    data.bodyText = journalEntry.bodyText ?? "";
+    if (journalEntry.entryType === ONE_THING_ENTRY_TYPE) {
+      data.oneThing = isBlank(journalEntry.oneThing)
+        ? null
+        : journalEntry.oneThing.trim();
     }
 
     await this.DB.putItem(data);
@@ -107,5 +111,5 @@ class CreateJournalEntry {
 }
 module.exports = CreateJournalEntry;
 module.exports.ENTRY_TYPES = ENTRY_TYPES;
-module.exports.OPEN_ENTRY_TYPES = OPEN_ENTRY_TYPES;
-module.exports.QUESTION_ENTRY_TYPES = QUESTION_ENTRY_TYPES;
+module.exports.ONE_THING_ENTRY_TYPE = ONE_THING_ENTRY_TYPE;
+module.exports.isValidOneThing = isValidOneThing;

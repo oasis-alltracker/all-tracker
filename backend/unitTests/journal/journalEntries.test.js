@@ -3,12 +3,16 @@ const GetJournalEntries = require("../../tracker-wellness/journalEntries/getJour
 const UpdateJournalEntry = require("../../tracker-wellness/journalEntries/updateJournalEntry");
 const DeleteJournalEntry = require("../../tracker-wellness/journalEntries/deleteJournalEntry");
 
+const { assertValidUpdates } = require("../helpers");
+
 function mockDB() {
   return {
     putItem: jest.fn().mockResolvedValue({}),
     updateItem: jest.fn().mockResolvedValue(),
     deleteItem: jest.fn().mockResolvedValue({}),
     queryItem: jest.fn().mockResolvedValue({ Items: [] }),
+    queryAllItems: jest.fn().mockResolvedValue([]),
+    getItem: jest.fn().mockResolvedValue({ Item: { entryType: "free_write" } }),
   };
 }
 
@@ -30,16 +34,18 @@ const openEntry = {
   time: "21:30",
   dateStamp: "20261113",
 };
-const questionEntry = {
+const morningEntry = {
   entryType: "morning_checkin",
   season: "building",
-  responses: [
-    { question: "Question one?", answer: "Answer one." },
-    { question: "Question two?", answer: "" },
-  ],
+  oneThing: "Call Mom",
+  bodyText: "Slept well.",
   time: "07:15",
   dateStamp: "20261113",
 };
+const questionSet = [
+  { question: "Question one?", answer: "Answer one." },
+  { question: "Question two?", answer: "" },
+];
 
 describe("createJournalEntry", () => {
   it("writes an open-writing entry keyed by dateStamp", async () => {
@@ -78,29 +84,53 @@ describe("createJournalEntry", () => {
     expect(row.time).toBeNull();
   });
 
-  it("writes a question-set entry with responses and no bodyText", async () => {
+  it("writes a morning check-in with its one thing", async () => {
     const db = mockDB();
-    const response = await new CreateJournalEntry(db).createJournalEntry(
-      user,
-      {
-        ...questionEntry,
-        responses: [
-          ...questionEntry.responses,
-          { question: "Question three?", answer: "Three.", extra: "dropped" },
-        ],
-      },
-    );
+    const response = await new CreateJournalEntry(db).createJournalEntry(user, {
+      ...morningEntry,
+      oneThing: "  Call Mom ",
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(db.putItem.mock.calls[0][0]).toMatchObject({
+      entryType: "morning_checkin",
+      oneThing: "Call Mom",
+      bodyText: "Slept well.",
+      promptText: null,
+    });
+  });
+
+  it.each([
+    ["only the one thing", { bodyText: undefined }, "Call Mom", ""],
+    ["only the one thing, blank text", { bodyText: " " }, "Call Mom", " "],
+    ["only text", { oneThing: undefined }, null, "Slept well."],
+    ["only text, null one thing", { oneThing: null }, null, "Slept well."],
+    ["only text, blank one thing", { oneThing: " " }, null, "Slept well."],
+    ["60 characters", { oneThing: "a".repeat(60) }, "a".repeat(60), "Slept well."],
+  ])("accepts a morning check-in: %s", async (label, change, oneThing, bodyText) => {
+    const db = mockDB();
+    const response = await new CreateJournalEntry(db).createJournalEntry(user, {
+      ...morningEntry,
+      ...change,
+    });
 
     expect(response.statusCode).toBe(200);
     const row = db.putItem.mock.calls[0][0];
-    expect(row.entryType).toBe("morning_checkin");
-    expect(row.responses).toEqual([
-      { question: "Question one?", answer: "Answer one." },
-      { question: "Question two?", answer: "" },
-      { question: "Question three?", answer: "Three." },
-    ]);
-    expect(row.bodyText).toBeUndefined();
-    expect(row.promptText).toBeUndefined();
+    expect(row.oneThing).toBe(oneThing);
+    expect(row.bodyText).toBe(bodyText);
+  });
+
+  it("writes an evening reflection as open writing", async () => {
+    const db = mockDB();
+    const response = await new CreateJournalEntry(db).createJournalEntry(user, {
+      ...openEntry,
+      entryType: "evening_reflection",
+    });
+
+    expect(response.statusCode).toBe(200);
+    const row = db.putItem.mock.calls[0][0];
+    expect(row.bodyText).toBe("Someone steady.");
+    expect(row).not.toHaveProperty("oneThing");
   });
 
   it.each([
@@ -109,33 +139,26 @@ describe("createJournalEntry", () => {
     ["bad dateStamp", { ...openEntry, dateStamp: "2026-11-13" }],
     ["blank bodyText", { ...openEntry, bodyText: "   " }],
     ["missing bodyText", { ...openEntry, bodyText: undefined }],
-    ["open entry with responses", { ...openEntry, responses: questionEntry.responses }],
-    ["question entry with bodyText", { ...questionEntry, bodyText: "x" }],
-    ["one question", { ...questionEntry, responses: questionEntry.responses.slice(0, 1) }],
+    ["open entry with responses", { ...openEntry, responses: questionSet }],
+    ["old morning question set", { ...morningEntry, responses: questionSet }],
     [
-      "four questions",
-      { ...questionEntry, responses: [...questionEntry.responses, ...questionEntry.responses] },
-    ],
-    [
-      "all answers blank",
+      "old evening question set",
       {
-        ...questionEntry,
-        responses: [
-          { question: "A?", answer: "" },
-          { question: "B?", answer: " " },
-        ],
+        ...openEntry,
+        entryType: "evening_reflection",
+        bodyText: undefined,
+        responses: questionSet,
       },
     ],
-    [
-      "blank question",
-      {
-        ...questionEntry,
-        responses: [
-          { question: "", answer: "x" },
-          { question: "B?", answer: "y" },
-        ],
-      },
-    ],
+    ["evening without text", { ...openEntry, entryType: "evening_reflection", bodyText: "" }],
+    ["evening with a one thing", { ...openEntry, entryType: "evening_reflection", oneThing: "x" }],
+    ["guided prompt with a one thing", { ...openEntry, oneThing: "x" }],
+    ["empty morning", { ...morningEntry, bodyText: "", oneThing: " " }],
+    ["morning with nothing", { ...morningEntry, bodyText: undefined, oneThing: undefined }],
+    ["61 characters", { ...morningEntry, oneThing: "a".repeat(61) }],
+    ["two-line one thing", { ...morningEntry, oneThing: "Call Mom\nCall Dad" }],
+    ["non-string one thing", { ...morningEntry, oneThing: 5 }],
+    ["non-string morning text", { ...morningEntry, bodyText: 5 }],
     ["null body", null],
   ])("rejects %s with 400 and writes nothing", async (label, body) => {
     const db = mockDB();
@@ -292,6 +315,72 @@ describe("updateJournalEntry", () => {
   });
 });
 
+describe("updateJournalEntry: morning check-ins", () => {
+  // entry: what's saved now. Returns the response and what was written.
+  async function edit(entry, body) {
+    const db = mockDB();
+    db.getItem.mockResolvedValue({ Item: entry });
+    const response = await new UpdateJournalEntry(db).updateJournalEntry(
+      user,
+      "20261113-abc",
+      body,
+    );
+    assertValidUpdates(db);
+    return {
+      statusCode: response.statusCode,
+      values: db.updateItem.mock.calls[0]?.[3],
+      condition: db.updateItem.mock.calls[0]?.[4],
+    };
+  }
+  const full = {
+    entryType: "morning_checkin",
+    oneThing: "Call Mom",
+    bodyText: "Slept well.",
+  };
+  const onlyOneThing = { ...full, bodyText: "" };
+  const onlyText = { ...full, oneThing: null };
+
+  it.each([
+    ["both lines", full, { oneThing: " Call Dad ", bodyText: "New." }, { ":oneThing": "Call Dad", ":bodyText": "New." }],
+    ["the one thing alone", full, { oneThing: "Call Dad" }, { ":oneThing": "Call Dad" }],
+    ["the text alone", full, { bodyText: "New." }, { ":bodyText": "New." }],
+    ["the one thing when that's all there is", onlyOneThing, { oneThing: "Call Dad" }, { ":oneThing": "Call Dad" }],
+    ["adding text to a one thing", onlyOneThing, { bodyText: "New." }, { ":bodyText": "New." }],
+    ["adding a one thing to text", onlyText, { oneThing: "Call Dad" }, { ":oneThing": "Call Dad" }],
+    ["emptying the text, keeping the one thing", full, { bodyText: "" }, { ":bodyText": "" }],
+    ["clearing the one thing, keeping the text", full, { oneThing: null }, { ":oneThing": null }],
+    ["blanking the one thing, keeping the text", full, { oneThing: " " }, { ":oneThing": null }],
+    ["swapping one for the other", onlyOneThing, { oneThing: null, bodyText: "New." }, { ":oneThing": null, ":bodyText": "New." }],
+  ])("allows %s", async (label, entry, body, values) => {
+    const result = await edit(entry, body);
+
+    expect(result.statusCode).toBe(200);
+    expect(result.values).toEqual(values);
+    expect(result.condition).toBe(
+      "attribute_exists(PK) AND attribute_not_exists(#responses)",
+    );
+  });
+
+  it.each([
+    ["emptying both at once", full, { oneThing: "", bodyText: "" }],
+    ["emptying the only text", onlyText, { bodyText: " " }],
+    ["clearing the only one thing", onlyOneThing, { oneThing: null }],
+    ["61 characters", full, { oneThing: "a".repeat(61) }],
+    ["two lines", full, { oneThing: "Call\nMom" }],
+    ["non-string text", full, { bodyText: 5 }],
+    ["an empty edit", full, {}],
+    ["a null body", full, null],
+    ["a one thing on another type", { entryType: "evening_reflection", bodyText: "x" }, { oneThing: "Call Mom" }],
+    ["emptying another type", { entryType: "evening_reflection", bodyText: "x" }, { bodyText: "" }],
+    ["a missing entry", undefined, { oneThing: "Call Mom" }],
+  ])("rejects %s with 400 and writes nothing", async (label, entry, body) => {
+    const result = await edit(entry, body);
+
+    expect(result.statusCode).toBe(400);
+    expect(result.values).toBeUndefined();
+  });
+});
+
 describe("deleteJournalEntry", () => {
   it("deletes by key", async () => {
     const db = mockDB();
@@ -305,5 +394,37 @@ describe("deleteJournalEntry", () => {
       PK: "test@example.com-journalEntry",
       SK: "20261113-abc",
     });
+  });
+
+  const seasons = [
+    { SK: "20261001-s1", baselineEntryId: "20261001-other" },
+    { SK: "20261113-s2", baselineEntryId: "20261113-abc", closeEntryId: "20261113-abc" },
+    { SK: "20261120-s3" },
+  ];
+
+  it("clears any season pointing to the entry, and only those", async () => {
+    const db = mockDB();
+    db.queryAllItems.mockResolvedValue(seasons);
+    await new DeleteJournalEntry(db).deleteJournalEntry(user, "20261113-abc");
+
+    expect(db.updateItem).toHaveBeenCalledTimes(1);
+    const [expression, key] = db.updateItem.mock.calls[0];
+    expect(key).toEqual({ PK: "test@example.com-season", SK: "20261113-s2" });
+    expect(expression).toBe("REMOVE #baselineEntryId, #closeEntryId");
+    assertValidUpdates(db);
+  });
+
+  it("still reports success if clearing the pointer fails", async () => {
+    const log = jest.spyOn(console, "log").mockImplementation(() => {});
+    const db = mockDB();
+    db.queryAllItems.mockResolvedValue(seasons);
+    db.updateItem.mockRejectedValue(new Error("down"));
+    const response = await new DeleteJournalEntry(db).deleteJournalEntry(
+      user,
+      "20261113-abc",
+    );
+
+    expect(response.statusCode).toBe(200);
+    log.mockRestore();
   });
 });
