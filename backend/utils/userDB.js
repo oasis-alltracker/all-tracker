@@ -9,7 +9,6 @@ class UserDB {
     const emailKey = { PK: email, SK: email };
     const existingUser = await this.dbService.getItem(emailKey);
     if (existingUser.Item && !isEmptyObject(existingUser.Item)) {
-      this.updateFailedAttemptsCount(0);
       return existingUser.Item;
     } else {
       await this.createUser(email, hashedPassword);

@@ -1,5 +1,4 @@
 const jwt = require("jsonwebtoken");
-const jwt_decode = require("jwt-decode");
 const verifyAppleToken = require("verify-apple-id-token").default;
 
 const { DynamoDBDocument } = require("@aws-sdk/lib-dynamodb");
@@ -16,16 +15,19 @@ const userDB = new UserDB(dbService);
 
 const ACCESS_TOKEN_SECRET = process.env.ACCESS_TOKEN_SECRET;
 
+// The app's bundle ID. A token Apple made for any other app is refused;
+// otherwise whoever runs that app could use it to sign in here as their user.
+const APPLE_CLIENT_ID = "com.oasistracker";
+
 module.exports.handler = async (event, context, callback) => {
   context.callbackWaitsForEmptyEventLoop = false;
   try {
     const body = JSON.parse(event.body);
     const appleToken = body.token;
-    const aud = jwt_decode(appleToken).aud;
 
     const jwtClaims = await verifyAppleToken({
       idToken: appleToken,
-      clientId: aud,
+      clientId: APPLE_CLIENT_ID,
     });
 
     if (jwtClaims?.email) {
