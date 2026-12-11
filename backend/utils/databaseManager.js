@@ -75,11 +75,16 @@ class DbUtils {
     });
   }
 
-  getItem(key) {
+  // consistentRead: for reading something that may have only just been written.
+  // DynamoDB's default reads can be slightly behind.
+  getItem(key, consistentRead = false) {
     const params = {
       Key: key,
       TableName: this.tableName,
     };
+    if (consistentRead) {
+      params["ConsistentRead"] = true;
+    }
     return new Promise((resolve, reject) => {
       this.DB.get(params, function (err, data) {
         if (err) {
@@ -146,8 +151,15 @@ class DbUtils {
   }
 
   // Like queryItem, but follows LastEvaluatedKey so results past DynamoDB's
-  // 1MB page limit are included. Returns the items array.
-  async queryAllItems(expression, names, values, filters = null) {
+  // 1MB page limit are included. Returns the items array. consistentRead as in
+  // getItem; it applies to every page.
+  async queryAllItems(
+    expression,
+    names,
+    values,
+    filters = null,
+    consistentRead = false,
+  ) {
     var params = {
       TableName: this.tableName,
       KeyConditionExpression: expression,
@@ -157,6 +169,10 @@ class DbUtils {
 
     if (filters) {
       params["FilterExpression"] = filters;
+    }
+
+    if (consistentRead) {
+      params["ConsistentRead"] = true;
     }
 
     const items = [];
