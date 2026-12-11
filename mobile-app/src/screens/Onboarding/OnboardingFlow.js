@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { BackHandler, StyleSheet, View } from "react-native";
+import { StatusBar } from "expo-status-bar";
 import Animated, {
   FadeIn,
   FadeInLeft,
@@ -214,6 +215,7 @@ export default function OnboardingFlow() {
 
   return (
     <View style={styles.screen}>
+      <StatusBar style="dark" />
       <Animated.View
         key={step}
         entering={entering}

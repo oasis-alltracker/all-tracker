@@ -34,7 +34,7 @@ import {
 //     text, the longest copy on the smallest phones) does it quietly scroll
 //     instead of cutting content off.
 //
-//   progress                 0–1 fill of the bar
+//   progress                 0–1 fill of the bar; omit for no bar (the sign-in screens)
 //   onBack                   omit to hide the arrow (its space is kept so content doesn't jump)
 //   footer                   the step's buttons
 //   keyboardFooter           buttons to show instead of `footer` while the keyboard is up
@@ -110,11 +110,13 @@ export default function StepLayout({
   return (
     <StepLayoutContext.Provider value={layout}>
       <SafeAreaView edges={["top", "bottom"]} style={styles.screen}>
-        <View style={styles.track}>
-          <View
-            style={[styles.fill, { width: `${Math.round(progress * 100)}%` }]}
-          />
-        </View>
+        {progress !== undefined ? (
+          <View style={styles.track}>
+            <View
+              style={[styles.fill, { width: `${Math.round(progress * 100)}%` }]}
+            />
+          </View>
+        ) : null}
         <View style={[styles.backRow, compact && styles.backRowShort]}>
           {onBack ? (
             <Pressable

@@ -1,34 +1,15 @@
-import { ValueSheet } from "../../ValueSheet";
-import React, { useContext, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import * as AppleAuthentication from "expo-apple-authentication";
 import LoginAPI from "../../api/auth/loginAPI";
 import UserAPI from "../../api/user/userAPI";
 import { saveToken, getAccessToken } from "../../user/keychain";
 import Toast from "react-native-toast-message";
-import Spinner from "react-native-loading-spinner-overlay";
-import {
-  View,
-  Text,
-  TextInput,
-  StyleSheet,
-  Image,
-  Dimensions,
-  TouchableWithoutFeedback,
-  Keyboard,
-  Alert,
-  TouchableOpacity,
-} from "react-native";
-import { Header, Button } from "../../components";
+import { Alert, Keyboard } from "react-native";
+import PasswordForm from "../../components/auth/PasswordForm";
 import navigationService from "../../navigators/navigationService";
 import NotificationsHandler from "../../api/notifications/notificationsHandler";
 import { GoogleSignin } from "@react-native-google-signin/google-signin";
 import { getUniqueId } from "react-native-device-info";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { sharedStyles } from "../styles";
-import { ThemeContext } from "../../contexts/ThemeProvider";
-
-const { width, height } = Dimensions.get("window");
-const SCREEN_WIDTH = width < height ? width : height;
 
 GoogleSignin.configure({
   androidClientId:
@@ -41,7 +22,6 @@ GoogleSignin.configure({
 
 const UnlockAccount = (props) => {
   const [password, setPassword] = useState("");
-  const theme = useContext(ThemeContext).value;
   const [isLoading, setIsLoading] = useState(false);
 
   //--------------------- APPLE LOGIN
@@ -176,153 +156,22 @@ const UnlockAccount = (props) => {
   };
 
   return (
-    <SafeAreaView
-      style={[styles.container, sharedStyles["pageBackground_" + theme]]}
-    >
-      <Header showCenter={false} />
-      <Spinner visible={isLoading}></Spinner>
-      <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-        <View style={styles.view}>
-          <View style={styles.center}>
-            <Text style={[styles.title, sharedStyles["textColour_" + theme]]}>
-              Enter your password
-            </Text>
-            <View
-              style={[
-                styles.passwordInputContainer,
-                sharedStyles["borderedContainer_" + theme],
-              ]}
-            >
-              <TextInput
-                style={[
-                  styles.passwordInput,
-                  sharedStyles["textColour_" + theme],
-                ]}
-                placeholder="Enter your password"
-                secureTextEntry={true}
-                placeholderTextColor={ValueSheet.colours[theme].inputGrey}
-                onChangeText={setPassword}
-                value={password}
-                autoCapitalize="none"
-              />
-            </View>
-            <Button
-              positiveSelect={true}
-              onPress={() => onPressContinue()}
-              style={styles.nextButton}
-            >
-              Continue
-            </Button>
-            <View style={styles.signContainer}>
-              <Text style={[styles.txt, sharedStyles["textColour_" + theme]]}>
-                --or--
-              </Text>
-              <View
-                style={[
-                  styles.rowContainer,
-                  appleAuthAvailable && { flexDirection: "row", gap: 30 },
-                ]}
-              >
-                {appleAuthAvailable ? (
-                  <TouchableOpacity
-                    style={[
-                      styles.iconContainer,
-                      sharedStyles["borderedContainer_" + theme],
-                    ]}
-                    onPress={() => appleSignin()}
-                  >
-                    <Image
-                      style={[
-                        styles.accountIcon,
-                        sharedStyles["tint_" + theme],
-                      ]}
-                      source={require("../../assets/images/apple-black.png")}
-                    />
-                  </TouchableOpacity>
-                ) : null}
-                <TouchableOpacity
-                  style={[
-                    styles.iconContainer,
-                    sharedStyles["borderedContainer_" + theme],
-                  ]}
-                  onPress={() => googleSignIn()}
-                >
-                  <Image
-                    style={[styles.accountIcon, sharedStyles["tint_" + theme]]}
-                    source={require("../../assets/images/google.png")}
-                  />
-                </TouchableOpacity>
-              </View>
-            </View>
-          </View>
-        </View>
-      </TouchableWithoutFeedback>
-    </SafeAreaView>
+    <PasswordForm
+      title="Enter your password"
+      fields={[
+        {
+          placeholder: "Enter your password",
+          value: password,
+          onChangeText: setPassword,
+        },
+      ]}
+      isLoading={isLoading}
+      onContinue={() => onPressContinue()}
+      appleAvailable={appleAuthAvailable}
+      onApple={() => appleSignin()}
+      onGoogle={() => googleSignIn()}
+    />
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  title: {
-    fontSize: 24,
-    fontFamily: ValueSheet.fonts.primaryBold,
-    marginVertical: 45,
-  },
-  center: {
-    alignItems: "center",
-  },
-  view: {
-    flex: 1,
-    padding: 20,
-    justifyContent: "space-between",
-    paddingBottom: 50,
-  },
-  passwordInput: {
-    fontSize: 20,
-    marginLeft: 10,
-    height: 40,
-    textAlign: "center",
-    fontFamily: ValueSheet.fonts.primaryFont,
-  },
-  nextButton: {
-    width: SCREEN_WIDTH - 50,
-  },
-  passwordInputContainer: {
-    margin: 10,
-    marginBottom: 40,
-    padding: 5,
-    width: SCREEN_WIDTH - 50,
-    borderRadius: 10,
-    borderWidth: 2,
-    alignSelf: "center",
-  },
-  signContainer: {
-    marginBottom: 10,
-    justifyContent: "center",
-    alignSelf: "center",
-  },
-  rowContainer: {
-    alignItems: "center",
-    marginTop: 20,
-  },
-  iconContainer: {
-    borderRadius: 100,
-    borderWidth: 2,
-    padding: 20,
-  },
-  accountIcon: {
-    alignSelf: "center",
-    height: 50,
-    width: 50,
-  },
-  txt: {
-    fontSize: 30,
-    paddingTop: 32,
-    fontFamily: ValueSheet.fonts.primaryFont,
-    textAlign: "center",
-  },
-});
 
 export default UnlockAccount;

@@ -1,29 +1,16 @@
-import {
-  View,
-  StyleSheet,
-  Image,
-  TouchableOpacity,
-  Text,
-  useWindowDimensions,
-} from "react-native";
-import React, { useState, useEffect, useContext } from "react";
+import React from "react";
+import { Text, View } from "react-native";
+import { StatusBar } from "expo-status-bar";
 import { SafeAreaView } from "react-native-safe-area-context";
 import navigationService from "../navigators/navigationService";
 import { isAccountCreated } from "../user/keychain";
-import { ValueSheet } from "../ValueSheet";
-import { ThemeContext } from "../contexts/ThemeProvider";
-import { sharedStyles } from "./styles";
+import { makeStyles } from "../theme";
+import { OasisMark, Orbs, PrimaryButton } from "../components/ui";
 
+// The first screen, signed out. Just the mark, the wordmark and the way in:
+// onboarding's Welcome comes a few screens later and says the rest.
 const Landing = () => {
-  const { width, height } = useWindowDimensions();
-  const [viewportWidth, setViewPortWidth] = useState(
-    width < height ? width : height
-  );
-  const theme = useContext(ThemeContext).value;
-
-  useEffect(() => {
-    setViewPortWidth(width < height ? width : height);
-  }, [width, height]);
+  const styles = useStyles();
 
   const onPressGetStarted = async () => {
     const accountCreated = await isAccountCreated();
@@ -35,72 +22,32 @@ const Landing = () => {
   };
 
   return (
-    <SafeAreaView
-      style={[styles.container, sharedStyles["pageBackground_" + theme]]}
-    >
-      <Image
-        style={[styles.logo, { height: 0.38 * height }]}
-        source={require("../assets/images/landing-logo.png")}
-        resizeMode="contain"
-      />
-      <Image
-        style={[styles.image, { height: 0.42 * height }]}
-        source={require("../assets/images/landing-image.png")}
-        resizeMode="contain"
-      />
-
-      <View style={styles.logContainer}>
-        <TouchableOpacity
-          style={[
-            styles.btnContainer,
-            {
-              width: viewportWidth - viewportWidth * 0.1,
-              height: height * 0.08,
-            },
-            sharedStyles["button_" + theme],
-          ]}
-          onPress={() => onPressGetStarted()}
-        >
-          <Text style={[styles.btnText, { fontSize: height * 0.044 }]}>
-            Get Started
+    <View style={styles.screen}>
+      <StatusBar style="dark" />
+      <Orbs arrangement="landing" />
+      <SafeAreaView edges={["top", "bottom"]} style={styles.content}>
+        <View style={styles.brand}>
+          <OasisMark size={104} />
+          <Text style={styles.wordmark} accessibilityRole="header">
+            oasis
           </Text>
-        </TouchableOpacity>
-      </View>
-    </SafeAreaView>
+        </View>
+        <PrimaryButton title="Get Started" onPress={() => onPressGetStarted()} />
+      </SafeAreaView>
+    </View>
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
+const useStyles = makeStyles((t) => ({
+  screen: { flex: 1, backgroundColor: t.colors.background },
+  content: { flex: 1, paddingHorizontal: 28, paddingBottom: t.sp.lg },
+  brand: {
     flex: 1,
-    paddingTop: 5,
-  },
-  logo: {
-    width: "100%",
-  },
-  image: {
-    width: "100%",
-    paddingBottom: 0,
-  },
-  logContainer: {
-    paddingTop: 0,
-    justifyContent: "center",
     alignItems: "center",
-    paddingBottom: 0,
-  },
-  btnContainer: {
-    borderRadius: 60,
-    borderWidth: 2,
     justifyContent: "center",
-    alignItems: "center",
+    gap: t.sp.xxxl,
   },
-  btnText: {
-    color: ValueSheet.colours.light.primaryColour,
-    fontFamily: ValueSheet.fonts.primaryFont,
-    justifyContent: "center",
-    alignItems: "center",
-    paddingBottom: 5,
-  },
-});
+  wordmark: { ...t.text.welcomeWordmark, color: t.colors.text },
+}));
 
 export default Landing;

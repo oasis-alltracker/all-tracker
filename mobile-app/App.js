@@ -18,7 +18,7 @@ import Purchases from "react-native-purchases";
 import Toast from "react-native-toast-message";
 import { ThemeProvider } from "./src/contexts/ThemeProvider";
 import axios from "axios";
-import { fontAssets } from "./src/theme";
+import { fontAssets, palettes } from "./src/theme";
 import * as SplashScreen from "expo-splash-screen";
 
 // Hide the splash screen ourselves once fonts are ready (see the effect in
@@ -176,7 +176,7 @@ export default function App() {
             <PersistGate loading={null} persistor={persistor}>
               {loading || !isConnected ? (
                 <ActivityIndicator
-                  color={"#3097E7"}
+                  color={palettes.light.colors.textMuted}
                   size={"large"}
                   style={{ ...StyleSheet.absoluteFillObject, zIndex: 1 }}
                 />
