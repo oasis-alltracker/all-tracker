@@ -83,8 +83,10 @@ module.exports.handler = async (event, context, callback) => {
             QueueUrl: queueUrl,
           };
           await sqs.sendMessage(params);
+          // Wrong tries are only forgotten once they've signed in (loginOTP).
+          // Forgetting them here would give unlimited guesses at the code:
+          // two guesses, ask for a new one, repeat.
           body = { isCorrectPassword: true, isAccountLocked: false };
-          await userDB.updateFailedAttemptsCount(email, 0);
         } else {
           body = { isCorrectPassword: false, isAccountLocked: true };
         }

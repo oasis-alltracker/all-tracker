@@ -16,6 +16,7 @@ module.exports.handler = async (event, context, callback) => {
         "Access-Control-Allow-Credentials": true,
       },
     });
+    return;
   }
 
   const accessToken = jwt.sign({ email: user.email }, ACCESS_TOKEN_SECRET, {
