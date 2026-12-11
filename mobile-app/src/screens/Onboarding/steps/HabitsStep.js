@@ -1,21 +1,29 @@
 import React, { useEffect, useState } from "react";
-import { Text, View } from "react-native";
+import { Text } from "react-native";
 import { makeStyles } from "../../../theme";
 import {
-  BottomSheet,
   PressableScale,
   PrimaryButton,
   SecondaryTextButton,
 } from "../../../components/ui";
 import StepLayout, { StepHeader } from "../components/StepLayout";
-import AddRow from "../components/AddRow";
+import HabitGrid from "../components/HabitGrid";
+import HabitLibrarySheet from "../components/HabitLibrarySheet";
+import AddHabitSheet from "../components/AddHabitSheet";
+import { HABIT_LIBRARY } from "../../../theme/habits";
 import { copy } from "../copy";
 
-// Habits setup (O-03–O-07; mock #screen-habits). Lightweight on purpose
-// (decided 2026-11-15): a habit is a name + emoji, done once a day. Reminders
-// and counted targets are set later from Daily Practice.
-// Default cap: the guidance says 2–3; the mock caps at 3. A season can set
-// its own `max` (Restoring: 1, to match "one small thing").
+// Habits setup (O-03–O-07; mock #screen-habits; Habits Onboarding Spec).
+// Lightweight on purpose: a habit is a name + emoji, done once a day.
+// Amounts, times and reminders are set later from the habit's Edit modal.
+//
+// Each season shows its own eight presets (theme/seasons.js). "+ Add your
+// own" names a habit with an icon; "See all habits" opens the full library.
+// Habits picked from either that aren't presets join the grid as extra chips.
+//
+// Cap: the guidance says 2–3, so 3 (kept 2026-11-18 over the spec's "nothing
+// enforced"). A season can set its own `max` (Restoring: 1, "one small
+// thing"), where picking another habit swaps it in instead.
 export const MAX_HABITS = 3;
 
 export default function HabitsStep({
@@ -29,11 +37,11 @@ export default function HabitsStep({
   saving,
 }) {
   const styles = useStyles();
-  const [adding, setAdding] = useState(false);
+  const [sheet, setSheet] = useState(null); // "add" | "library" | null
 
   const max = config.max ?? MAX_HABITS;
   const single = max === 1;
-  const isSelected = (name) => habits.some((h) => same(h.name, name));
+  const isSelected = (habit) => habits.some((h) => same(h.name, habit.name));
   // With a cap of 1 nothing ever dims: picking another habit swaps it in.
   const full = !single && habits.length >= max;
 
@@ -45,30 +53,45 @@ export default function HabitsStep({
   const select = (habit) => setHabits(single ? [habit] : [...habits, habit]);
 
   const toggle = (habit) => {
-    if (isSelected(habit.name)) {
+    if (isSelected(habit)) {
       setHabits(habits.filter((h) => !same(h.name, habit.name)));
     } else if (!full) {
       select(habit);
     }
   };
 
-  const addOwn = (name) => {
-    if (!isSelected(name) && !full) {
-      select({ name, emoji: copy.habits.customEmoji });
-    }
-    setAdding(false);
+  // In the library, a single-pick season closes the sheet on its one choice.
+  const toggleFromLibrary = (habit) => {
+    toggle(habit);
+    if (single && !isSelected(habit)) setSheet(null);
   };
 
-  // Suggestions first, then any habits the user named themselves.
-  const custom = habits.filter(
+  // Typing the name of a habit we already offer picks that one, so it keeps
+  // its linked entry type. A preset also keeps the icon its chip shows.
+  const addOwn = (habit) => {
+    const preset = config.suggestions.find((h) => same(h.name, habit.name));
+    const known = HABIT_LIBRARY.flatMap((g) => g.habits).find((h) =>
+      same(h.name, habit.name),
+    );
+    const noIcon = habit.emoji === copy.habits.customEmoji;
+    const match =
+      preset ??
+      (known && { ...known, emoji: noIcon ? known.emoji : habit.emoji });
+    if (!isSelected(habit) && !full) select(match ?? habit);
+    setSheet(null);
+  };
+
+  // Presets first, then anything picked from the library or named by the user.
+  const extras = habits.filter(
     (h) => !config.suggestions.some((s) => same(s.name, h.name)),
   );
-  const chips = [...config.suggestions, ...custom];
+  const chips = [...config.suggestions, ...extras];
 
   return (
     <StepLayout
       progress={progress}
       onBack={onBack}
+      ignoreKeyboard
       footer={
         <>
           <PrimaryButton
@@ -95,68 +118,46 @@ export default function HabitsStep({
             guidance={config.guidance}
           />
 
-          <View style={[styles.grid, compact && styles.gridShort]}>
-            {pairs(chips).map((row) => (
-              <View key={row[0].name} style={styles.row}>
-                {row.map((habit) => {
-                  const selected = isSelected(habit.name);
-                  const dimmed = full && !selected;
-                  return (
-                    <PressableScale
-                      key={habit.name}
-                      onPress={() => toggle(habit)}
-                      disabled={dimmed}
-                      accessibilityRole="checkbox"
-                      accessibilityLabel={habit.name}
-                      accessibilityState={{
-                        checked: selected,
-                        disabled: dimmed,
-                      }}
-                      style={[
-                        styles.chip,
-                        compact && styles.chipShort,
-                        selected && styles.chipSelected,
-                        dimmed && styles.chipDimmed,
-                      ]}
-                    >
-                      <Text style={styles.chipEmoji}>{habit.emoji}</Text>
-                      <Text style={styles.chipName} numberOfLines={2}>
-                        {habit.name}
-                      </Text>
-                    </PressableScale>
-                  );
-                })}
-                {row.length === 1 ? <View style={styles.filler} /> : null}
-              </View>
-            ))}
-          </View>
+          <HabitGrid
+            habits={chips}
+            isSelected={isSelected}
+            onToggle={toggle}
+            full={full}
+            compact={compact}
+          />
 
           <PressableScale
-            onPress={full ? undefined : () => setAdding(true)}
+            onPress={full ? undefined : () => setSheet("add")}
             disabled={full}
             accessibilityLabel={copy.habits.addOwn}
             style={[
               styles.addOwn,
-              compact && styles.chipShort,
-              full && styles.chipDimmed,
+              compact && styles.addOwnCompact,
+              full && styles.dimmed,
             ]}
           >
             <Text style={styles.addOwnText}>{copy.habits.addOwn}</Text>
           </PressableScale>
 
-          {/* A sheet, so the keyboard never pushes the habit grid around. */}
-          <BottomSheet
-            visible={adding}
-            onClose={() => setAdding(false)}
-            title={copy.habits.addOwnTitle}
-          >
-            <AddRow
-              placeholder={copy.habits.addOwnPlaceholder}
-              onAdd={addOwn}
-              disabled={full}
-              autoFocus
-            />
-          </BottomSheet>
+          <SecondaryTextButton
+            title={copy.habits.seeAll}
+            onPress={() => setSheet("library")}
+            style={styles.seeAll}
+          />
+
+          {/* Sheets, so the keyboard never pushes the habit grid around. */}
+          <AddHabitSheet
+            visible={sheet === "add"}
+            onClose={() => setSheet(null)}
+            onAdd={addOwn}
+          />
+          <HabitLibrarySheet
+            visible={sheet === "library"}
+            onClose={() => setSheet(null)}
+            isSelected={isSelected}
+            onToggle={toggleFromLibrary}
+            full={full}
+          />
         </>
       )}
     </StepLayout>
@@ -165,38 +166,9 @@ export default function HabitsStep({
 
 const same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
-function pairs(items) {
-  const rows = [];
-  for (let i = 0; i < items.length; i += 2) rows.push(items.slice(i, i + 2));
-  return rows;
-}
-
 const useStyles = makeStyles((t) => ({
-  grid: { gap: 10, marginBottom: t.sp.md },
-  gridShort: { gap: t.sp.sm },
-  row: { flexDirection: "row", gap: 10 },
-  chip: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    backgroundColor: t.colors.surface,
-    borderWidth: 1.5,
-    borderColor: t.colors.border,
-    borderRadius: t.radius.item,
-    padding: 14,
-    boxShadow: "0 2px 8px rgba(0,0,0,0.03)",
-  },
-  chipShort: { paddingVertical: 10 },
-  chipSelected: {
-    borderColor: t.colors.text,
-    backgroundColor: t.colors.surfaceWarm,
-  },
-  chipDimmed: { opacity: 0.4 },
-  filler: { flex: 1 },
-  chipEmoji: t.text.chipEmoji,
-  chipName: { ...t.text.chipLabel, color: t.colors.text, flexShrink: 1 },
   addOwn: {
+    marginTop: 10,
     borderWidth: 1.5,
     borderStyle: "dashed",
     borderColor: t.colors.border,
@@ -204,6 +176,9 @@ const useStyles = makeStyles((t) => ({
     padding: 14,
     alignItems: "center",
   },
+  addOwnCompact: { marginTop: t.sp.sm, paddingVertical: 10 },
   addOwnText: { ...t.text.chipLabel, color: t.colors.textMuted },
+  dimmed: { opacity: 0.4 },
+  seeAll: { alignSelf: "center", marginTop: t.sp.xs },
   skip: { marginTop: t.sp.sm },
 }));

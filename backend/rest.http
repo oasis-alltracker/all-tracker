@@ -261,6 +261,22 @@ Authorization: Bearer token
 }
 ###
 
+//Create a linked habit (relaunch app): it ticks itself off when a matching entry is saved.
+//linkedEntryType: journal | dream | fitness | workout | meal (anything else is ignored).
+POST https://8svmwrf55j.execute-api.ca-central-1.amazonaws.com/dev/v1/habits
+Authorization: Bearer token
+
+{
+    "name": "Journal",
+    "emoji": "✍️",
+    "linkedEntryType": "journal",
+    "isPositive": true,
+    "threshold": 1,
+    "season": "building",
+    "dateStamp": "20261118"
+}
+###
+
 //Close habit. Saves this chapter's completions (total and by season) on the history event.
 PUT https://8svmwrf55j.execute-api.ca-central-1.amazonaws.com/dev/v1/habits/62962c80-a773-11ed-8679-d7059b0ed0d6
 Authorization: Bearer token
@@ -302,6 +318,15 @@ Authorization: Bearer token
 
 {
     "emoji": "📖"
+}
+###
+
+//Change what a habit is linked to (unknown linkedEntryType → 400).
+PUT https://8svmwrf55j.execute-api.ca-central-1.amazonaws.com/dev/v1/habits/62962c80-a773-11ed-8679-d7059b0ed0d6
+Authorization: Bearer token
+
+{
+    "linkedEntryType": "workout"
 }
 ###
 

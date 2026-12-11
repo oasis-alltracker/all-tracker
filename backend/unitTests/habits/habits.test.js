@@ -79,6 +79,29 @@ describe("createHabit", () => {
     expect(db.putItem.mock.calls[0][0]).not.toHaveProperty("emoji");
     expect(db.putItem.mock.calls[1][0]).not.toHaveProperty("emoji");
   });
+
+  it("stores a linked entry type when sent", async () => {
+    const db = mockDB();
+    await new CreateHabit(db).createHabit(user, {
+      name: "Journal",
+      isPositive: true,
+      threshold: 1,
+      emoji: "✍️",
+      linkedEntryType: "journal",
+    });
+
+    expect(db.putItem.mock.calls[0][0].linkedEntryType).toBe("journal");
+  });
+
+  it("leaves linkedEntryType off legacy and unknown values", async () => {
+    const db = mockDB();
+    const create = new CreateHabit(db);
+    await create.createHabit(user, { name: "Read", pngURL: "url" });
+    await create.createHabit(user, { name: "Read", linkedEntryType: "mood" });
+
+    expect(db.putItem.mock.calls[0][0]).not.toHaveProperty("linkedEntryType");
+    expect(db.putItem.mock.calls[1][0]).not.toHaveProperty("linkedEntryType");
+  });
 });
 
 describe("getHabits", () => {
@@ -145,6 +168,20 @@ describe("updateHabit edits", () => {
     );
   });
 
+  it("edits the linked entry type", async () => {
+    const db = mockDB();
+    await new UpdateHabit(db).updateHabit(user, "habit1", {
+      linkedEntryType: "workout",
+    });
+
+    expect(db.updateItem).toHaveBeenCalledWith(
+      "SET #linkedEntryType = :linkedEntryType",
+      key,
+      { "#linkedEntryType": "linkedEntryType" },
+      { ":linkedEntryType": "workout" },
+    );
+  });
+
   it("allows partial edits and ignores unknown fields", async () => {
     const db = mockDB();
     await new UpdateHabit(db).updateHabit(user, "habit1", {
@@ -164,6 +201,7 @@ describe("updateHabit edits", () => {
     ["empty body", {}],
     ["empty emoji", { emoji: " " }],
     ["non-string emoji", { name: "Read", emoji: 5 }],
+    ["unknown linkedEntryType", { linkedEntryType: "mood" }],
     ["bad status", { status: "archived", season: "building", dateStamp: "20261113" }],
     ["status without season", { status: "closed", dateStamp: "20261113" }],
     ["status with bad dateStamp", { status: "closed", season: "building", dateStamp: "2026-11-13" }],

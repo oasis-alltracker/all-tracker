@@ -10,20 +10,66 @@
 // Do NOT fill these in without product sign-off (see CLAUDE.md "Gaps").
 // The dev gallery highlights every null so the gaps stay visible.
 
-// Onboarding habit suggestions (oasis_onboarding_flow.html). The Master Spec
-// says suggestions are season-aware, but the per-season suggestion library is
-// parked (§5 "Parked"), so every season uses the mock's set for now.
-// TODO(copy): per-season suggestions once the library is defined.
-export const DEFAULT_HABIT_SUGGESTIONS = [
-  { emoji: "🧘", name: "Meditate" },
-  { emoji: "💧", name: "Drink water" },
-  { emoji: "📖", name: "Read" },
-  { emoji: "🚶", name: "Go for a walk" },
-  { emoji: "✍️", name: "Journal" },
-  { emoji: "🌿", name: "Drink tea" },
-  { emoji: "🛏️", name: "Sleep by 10pm" },
-  { emoji: "🧠", name: "Learn something" },
-];
+import { getHabits } from "./habits";
+
+// Onboarding habit presets: eight per season, in grid order (Habits
+// Onboarding Spec, 2026-11-18). Each set tells its season's story; Journal is
+// in every one. Alternates if a preset doesn't land in testing:
+//   Building: Go for a walk, Learn something · Leveling Up: Run, Read
+//   Flowing: Bike ride, Swim, Stretch · Understanding: Read, Gratitude
+//   Restoring: Drink tea, Warm bath
+const PRESET_HABITS = {
+  building: [
+    "drink_water",
+    "move_your_body",
+    "eat_a_nourishing_meal",
+    "wind_down_for_bed",
+    "meditate",
+    "read",
+    "journal",
+    "tidy_your_space",
+  ],
+  leveling_up: [
+    "train",
+    "stretch",
+    "focused_work",
+    "practice_a_skill",
+    "plan_your_day",
+    "journal",
+    "unplug",
+    "do_one_hard_thing",
+  ],
+  flowing: [
+    "go_for_a_walk",
+    "spend_time_outside",
+    "drink_tea",
+    "cook_a_meal",
+    "play_music",
+    "make_something",
+    "connect_with_someone",
+    "journal",
+  ],
+  understanding: [
+    "meditate",
+    "journal",
+    "breathe",
+    "sit_in_quiet",
+    "take_a_quiet_walk",
+    "record_your_dreams",
+    "talk_it_through",
+    "unplug",
+  ],
+  restoring: [
+    "drink_water",
+    "gentle_stretch",
+    "rest",
+    "go_to_bed_early",
+    "get_some_fresh_air",
+    "reach_out_to_someone",
+    "journal",
+    "do_one_kind_thing",
+  ],
+};
 
 // Onboarding tasks screen: the same in every season that has one (Phase 1).
 const ONBOARDING_TASKS = {
@@ -73,7 +119,7 @@ export const seasons = {
         question: "What would you like to make part of who you're becoming?",
         guidance:
           "The best habits to start with are small, specific, and meaningful to you. Pick 2–3 that feel genuinely exciting — not just impressive.",
-        suggestions: DEFAULT_HABIT_SUGGESTIONS,
+        suggestions: getHabits(PRESET_HABITS.building),
         skippable: false,
       },
       tasks: ONBOARDING_TASKS,
@@ -100,7 +146,7 @@ export const seasons = {
         question: "What would you like to make part of who you're becoming?",
         guidance:
           "You're ready to push further. Choose habits that challenge you — but stay specific and keep it to 2–3 to start.",
-        suggestions: DEFAULT_HABIT_SUGGESTIONS,
+        suggestions: getHabits(PRESET_HABITS.leveling_up),
         skippable: false,
       },
       tasks: ONBOARDING_TASKS,
@@ -128,7 +174,7 @@ export const seasons = {
         question: "What practices are already working for you?",
         guidance:
           "Flowing isn't about doing more. It's about staying connected to what already serves you. Add 2–3 habits you want to keep showing up for.",
-        suggestions: DEFAULT_HABIT_SUGGESTIONS,
+        suggestions: getHabits(PRESET_HABITS.flowing),
         skippable: false,
       },
       tasks: null,
@@ -155,7 +201,7 @@ export const seasons = {
         question: "What practices help you feel more like yourself?",
         guidance:
           "In a season of understanding, the best habits are the ones that create space — for stillness, reflection, and noticing.",
-        suggestions: DEFAULT_HABIT_SUGGESTIONS,
+        suggestions: getHabits(PRESET_HABITS.understanding),
         // Skippable (decided 2026-11-17): a noticing season, no pressure to commit.
         skippable: true,
       },
@@ -184,7 +230,7 @@ export const seasons = {
           "Is there one small thing you'd like to do for yourself each day?",
         guidance:
           "It doesn't have to be ambitious. Even the smallest act of care counts. And if now isn't the right time — that's okay too. You can always come back to this.",
-        suggestions: DEFAULT_HABIT_SUGGESTIONS,
+        suggestions: getHabits(PRESET_HABITS.restoring),
         // "One small thing" (decided 2026-11-17): picking another swaps it.
         max: 1,
         // Skippable per Phase 1 ("practicing what the season preaches").

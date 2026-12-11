@@ -24,7 +24,7 @@ const LEGACY_TRACKING_PREFERENCES = {
 // Saves everything the user entered, then marks setup complete (last, so a
 // half-finished save never lets the user skip onboarding).
 //
-//   draft  { name, season, habits: [{ name, emoji }], tasks: [string], journalText }
+//   draft  { name, season, habits: [{ name, emoji, linkedEntryType? }], tasks: [string], journalText }
 //   saved  a Set that survives retries: each write adds its key, and a retry
 //          skips keys already there, so a failed save can be retried without
 //          duplicating the habits/tasks that did go through.
@@ -64,6 +64,10 @@ export async function saveOnboarding(draft, saved) {
       HabitsAPI.createHabit(token, {
         name: habit.name,
         emoji: habit.emoji,
+        // Library habits like Journal tick themselves off later (Stream J/F/N).
+        ...(habit.linkedEntryType && {
+          linkedEntryType: habit.linkedEntryType,
+        }),
         isPositive: true,
         threshold: 1,
         season,

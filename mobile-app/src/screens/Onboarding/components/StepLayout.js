@@ -1,6 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import {
-  Keyboard,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -9,8 +8,16 @@ import {
   View,
   useWindowDimensions,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import Animated, { useAnimatedStyle } from "react-native-reanimated";
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
 import { makeStyles } from "../../../theme";
+import {
+  useKeyboardHeight,
+  useKeyboardVisible,
+} from "../../../utils/useKeyboardVisible";
 
 // Frame shared by the onboarding steps (oasis_onboarding_flow.html): thin
 // progress bar, muted "←" back, content, footer buttons pinned to the bottom
@@ -32,6 +39,13 @@ import { makeStyles } from "../../../theme";
 //   footer                   the step's buttons
 //   keyboardFooter           buttons to show instead of `footer` while the keyboard is up
 //                            (tasks: "Done" closes the keyboard, then Continue returns)
+//   liftFooterOnly           for steps short enough to fit above the keyboard: the
+//                            content stays put and only the footer glides up. On short
+//                            screens the step makes room as usual
+//   ignoreKeyboard           for steps that only type inside a sheet. Otherwise the step
+//                            would rearrange itself behind the sheet, and the layout
+//                            animation KeyboardAvoidingView sets off is app-wide, so it
+//                            would make the sheet jump too
 //   children                 nodes, or ({ compact, keyboard }) => nodes
 const SHORT_SCREEN_HEIGHT = 740;
 
@@ -42,31 +56,30 @@ export function useStepLayout() {
   return useContext(StepLayoutContext);
 }
 
-function useKeyboardVisible() {
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    // iOS "will" events let the layout change in step with the keyboard.
-    const show = Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
-    const hide = Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
-    const subs = [
-      Keyboard.addListener(show, () => setVisible(true)),
-      Keyboard.addListener(hide, () => setVisible(false)),
-    ];
-    return () => subs.forEach((s) => s.remove());
-  }, []);
-  return visible;
-}
-
 export default function StepLayout({
   progress,
   onBack,
   footer,
   keyboardFooter,
+  liftFooterOnly = false,
+  ignoreKeyboard = false,
   children,
 }) {
   const styles = useStyles();
   const short = useWindowDimensions().height < SHORT_SCREEN_HEIGHT;
-  const keyboard = useKeyboardVisible();
+  const lifts = liftFooterOnly && !short && Platform.OS === "ios";
+  const still = ignoreKeyboard || lifts; // the step doesn't rearrange itself
+  const keyboard = useKeyboardVisible() && !still;
+
+  const { bottom } = useSafeAreaInsets();
+  const keyboardHeight = useKeyboardHeight();
+  const footerStyle = useAnimatedStyle(() => ({
+    transform: [
+      {
+        translateY: lifts ? -Math.max(0, keyboardHeight.value - bottom) : 0,
+      },
+    ],
+  }));
 
   const [viewportHeight, setViewportHeight] = useState(0);
   const [contentHeight, setContentHeight] = useState(0);
@@ -107,6 +120,7 @@ export default function StepLayout({
         <KeyboardAvoidingView
           style={styles.flex}
           behavior={Platform.OS === "ios" ? "padding" : undefined}
+          enabled={!still}
         >
           <ScrollView
             style={styles.flex}
@@ -121,9 +135,15 @@ export default function StepLayout({
             {typeof children === "function" ? children(layout) : children}
           </ScrollView>
           {shownFooter ? (
-            <View style={[styles.footer, compact && styles.footerShort]}>
+            <Animated.View
+              style={[
+                styles.footer,
+                compact && styles.footerShort,
+                footerStyle,
+              ]}
+            >
               {shownFooter}
-            </View>
+            </Animated.View>
           ) : null}
         </KeyboardAvoidingView>
       </SafeAreaView>

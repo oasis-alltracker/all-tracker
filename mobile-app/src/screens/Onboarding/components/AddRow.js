@@ -43,6 +43,10 @@ export default function AddRow({
         editable={!disabled}
         autoFocus={autoFocus}
         maxLength={maxLength}
+        // Clearing the field mid-autocorrect, with the keyboard still up, can
+        // leave iOS's highlight floating over the cleared text.
+        autoCorrect={!keepKeyboardOpen}
+        spellCheck={!keepKeyboardOpen}
         returnKeyType="done"
         submitBehavior={keepKeyboardOpen ? "submit" : "blurAndSubmit"}
         onSubmitEditing={add}

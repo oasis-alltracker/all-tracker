@@ -25,8 +25,14 @@ export const copy = {
     addOwn: "+ Add your own",
     addOwnTitle: "Add your own",
     addOwnPlaceholder: "Name your habit...",
-    // Icon for a habit the user names themselves. Not in the specs; the
-    // Daily Practice card's ✦ mark keeps it neutral and on-brand.
+    addOwnButton: "Add habit",
+    iconLabel: "Choose an icon",
+    anyEmoji: "Any emoji from your keyboard",
+    anyEmojiHint: "Pick any emoji from your keyboard",
+    seeAll: "See all habits", // Habits Onboarding Spec
+    libraryTitle: "All habits",
+    // Icon for a habit the user names without picking one. Not in the specs;
+    // the Daily Practice card's ✦ mark keeps it neutral and on-brand.
     customEmoji: "✦",
   },
   tasks: {
