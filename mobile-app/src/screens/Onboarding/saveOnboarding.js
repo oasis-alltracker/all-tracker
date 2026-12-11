@@ -4,7 +4,7 @@ import UserAPI from "../../api/user/userAPI";
 import HabitsAPI from "../../api/habits/habitsAPI";
 import ToDosAPI from "../../api/toDos/toDosAPI";
 import JournalEntriesAPI from "../../api/journal/journalEntriesAPI";
-import { endOfThisWeek, toDateStamp, toTimeString } from "../../utils/dates";
+import { appDay, endOfThisWeek, toTimeString } from "../../utils/dates";
 import { getSeason } from "../../theme";
 
 // The legacy dashboard (screens/Main.js, DrawerScreen.js) reads
@@ -34,7 +34,7 @@ const LEGACY_TRACKING_PREFERENCES = {
 export async function saveOnboarding(draft, saved) {
   const token = await getAccessToken();
   const now = new Date();
-  const dateStamp = toDateStamp(now);
+  const dateStamp = appDay(now);
   const { season } = draft;
   const steps = getSeason(season).onboarding.steps;
 
@@ -77,7 +77,7 @@ export async function saveOnboarding(draft, saved) {
   }
 
   const tasks = steps.includes("tasks") ? draft.tasks : [];
-  const dueDateStamp = toDateStamp(endOfThisWeek(now));
+  const dueDateStamp = endOfThisWeek(dateStamp);
   for (const task of tasks) {
     await once(`task:${task}`, () =>
       ToDosAPI.createToDo(token, {
