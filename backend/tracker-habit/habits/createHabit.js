@@ -1,6 +1,7 @@
 const { v1: uuidv1 } = require("uuid");
 const { SEASONS } = require("../../userInfo/seasons/createSeason");
 const { isValidEmoji } = require("../../utils/habitEmoji");
+const { isValidLinkedEntryType } = require("../../utils/habitLinks");
 
 class CreateHabit {
   constructor(db) {
@@ -49,6 +50,11 @@ class CreateHabit {
     // The relaunch app sends an emoji icon; legacy habits only have pngURL.
     if (isValidEmoji(habit.emoji)) {
       data.emoji = habit.emoji.trim();
+    }
+    // Relaunch: habits that tick themselves off from another entry (e.g. a
+    // "Journal" habit when a journal entry is saved). Unknown values are ignored.
+    if (isValidLinkedEntryType(habit.linkedEntryType)) {
+      data.linkedEntryType = habit.linkedEntryType;
     }
     // The relaunch app sends the season and day the habit starts in; the legacy
     // app doesn't, and its habits start with an empty history.

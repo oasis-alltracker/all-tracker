@@ -5,9 +5,17 @@ const {
 } = require("../../utils/habitHistory");
 const { countCompletions } = require("../../utils/habitCompletions");
 const { isValidEmoji } = require("../../utils/habitEmoji");
+const { isValidLinkedEntryType } = require("../../utils/habitLinks");
 
 // Fields an edit can set. Anything else in the body is ignored.
-const ALLOWED_FIELDS = ["name", "isPositive", "threshold", "pngURL", "emoji"];
+const ALLOWED_FIELDS = [
+  "name",
+  "isPositive",
+  "threshold",
+  "pngURL",
+  "emoji",
+  "linkedEntryType",
+];
 const STATUSES = ["active", "closed"];
 
 class UpdateHabit {
@@ -30,7 +38,9 @@ class UpdateHabit {
           !/^\d{8}$/.test(body.dateStamp) ||
           editFields.length > 0
         : editFields.length === 0 ||
-          (body.emoji !== undefined && !isValidEmoji(body.emoji))
+          (body.emoji !== undefined && !isValidEmoji(body.emoji)) ||
+          (body.linkedEntryType !== undefined &&
+            !isValidLinkedEntryType(body.linkedEntryType))
     ) {
       return {
         statusCode: 400,
