@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Text } from "react-native";
+import { Text, View } from "react-native";
 import { makeStyles } from "../../../theme";
 import {
   PressableScale,
@@ -37,7 +37,7 @@ export default function HabitsStep({
   saving,
 }) {
   const styles = useStyles();
-  const [sheet, setSheet] = useState(null); // "add" | "library" | null
+  const [sheet, setSheet] = useState(null); // "add" | "library" | "letGo" | null
 
   const max = config.max ?? MAX_HABITS;
   const single = max === 1;
@@ -139,11 +139,16 @@ export default function HabitsStep({
             <Text style={styles.addOwnText}>{copy.habits.addOwn}</Text>
           </PressableScale>
 
-          <SecondaryTextButton
-            title={copy.habits.seeAll}
-            onPress={() => setSheet("library")}
-            style={styles.seeAll}
-          />
+          <LinksRow>
+            <SecondaryTextButton
+              title={copy.habits.seeAll}
+              onPress={() => setSheet("library")}
+            />
+            <SecondaryTextButton
+              title={copy.habits.letGo}
+              onPress={() => setSheet("letGo")}
+            />
+          </LinksRow>
 
           {/* Sheets, so the keyboard never pushes the habit grid around. */}
           <AddHabitSheet
@@ -152,7 +157,8 @@ export default function HabitsStep({
             onAdd={addOwn}
           />
           <HabitLibrarySheet
-            visible={sheet === "library"}
+            visible={sheet === "library" || sheet === "letGo"}
+            startAt={sheet === "letGo" ? "lettingGo" : undefined}
             onClose={() => setSheet(null)}
             isSelected={isSelected}
             onToggle={toggleFromLibrary}
@@ -161,6 +167,46 @@ export default function HabitsStep({
         </>
       )}
     </StepLayout>
+  );
+}
+
+// Two quiet links on one centred row, "A · B". If they don't fit (large text)
+// they stack instead, without the dot.
+function LinksRow({ children }) {
+  const styles = useStyles();
+  const [width, setWidth] = useState(0);
+  const [widths, setWidths] = useState({});
+  const [first, second] = React.Children.toArray(children);
+
+  const measure = (key) => (e) => {
+    const w = e.nativeEvent.layout.width;
+    setWidths((all) => (all[key] === w ? all : { ...all, [key]: w }));
+  };
+  const needed = (widths.first ?? 0) + (widths.dot ?? 0) + (widths.second ?? 0);
+  const stacked = width > 0 && needed > width;
+
+  return (
+    <View
+      style={[styles.links, stacked && styles.linksStacked]}
+      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+    >
+      <View style={styles.link} onLayout={measure("first")}>
+        {first}
+      </View>
+      {!stacked ? (
+        <Text
+          style={styles.dot}
+          onLayout={measure("dot")}
+          accessibilityElementsHidden
+          importantForAccessibility="no"
+        >
+          ·
+        </Text>
+      ) : null}
+      <View style={styles.link} onLayout={measure("second")}>
+        {second}
+      </View>
+    </View>
   );
 }
 
@@ -179,6 +225,14 @@ const useStyles = makeStyles((t) => ({
   addOwnCompact: { marginTop: t.sp.sm, paddingVertical: 10 },
   addOwnText: { ...t.text.chipLabel, color: t.colors.textMuted },
   dimmed: { opacity: 0.4 },
-  seeAll: { alignSelf: "center", marginTop: t.sp.xs },
+  links: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: t.sp.xs,
+  },
+  linksStacked: { flexDirection: "column" },
+  link: { flexShrink: 0 },
+  dot: { ...t.text.buttonSecondary, color: t.colors.textMuted },
   skip: { marginTop: t.sp.sm },
 }));

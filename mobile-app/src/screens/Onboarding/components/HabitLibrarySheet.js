@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useRef } from "react";
 import { Text, View } from "react-native";
 import { makeStyles } from "../../../theme";
 import { HABIT_LIBRARY } from "../../../theme/habits";
@@ -12,12 +12,14 @@ import { copy } from "../copy";
 // the presets on the step.
 export default function HabitLibrarySheet({
   visible,
+  startAt, // optional group key to open at, e.g. "lettingGo"
   onClose,
   isSelected,
   onToggle,
   full,
 }) {
   const styles = useStyles();
+  const scroll = useRef(null);
 
   return (
     <BottomSheet
@@ -25,9 +27,23 @@ export default function HabitLibrarySheet({
       onClose={onClose}
       title={copy.habits.libraryTitle}
       scrollable
+      scrollRef={scroll}
     >
       {HABIT_LIBRARY.map((group) => (
-        <View key={group.key} style={styles.group}>
+        <View
+          key={group.key}
+          style={styles.group}
+          onLayout={
+            // Runs as the sheet opens, while it's still off screen.
+            group.key === startAt
+              ? (e) =>
+                  scroll.current?.scrollTo({
+                    y: e.nativeEvent.layout.y,
+                    animated: false,
+                  })
+              : undefined
+          }
+        >
           <Text style={styles.label}>{group.label}</Text>
           <HabitGrid
             habits={group.habits}

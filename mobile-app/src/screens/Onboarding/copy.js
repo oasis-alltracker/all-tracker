@@ -30,6 +30,7 @@ export const copy = {
     anyEmoji: "Any emoji from your keyboard",
     anyEmojiHint: "Pick any emoji from your keyboard",
     seeAll: "See all habits", // Habits Onboarding Spec
+    letGo: "Or something to let go of", // thesis_alignment.md, "Letting go"
     libraryTitle: "All habits",
     // Icon for a habit the user names without picking one. Not in the specs;
     // the Daily Practice card's ✦ mark keeps it neutral and on-brand.
@@ -44,6 +45,17 @@ export const copy = {
     question: "Take a breath. Then write.",
     boxLabel: "Your first entry",
     placeholder: "Write freely — there are no wrong answers...",
+    skip: "Skip",
+  },
+  // thesis_alignment.md, "Season intention"
+  intention: {
+    label: "Your intention",
+    subtext: "It sits under your greeting each time you open Oasis.",
+    example: (line) => `e.g. ${line}`,
+    wroteLabel: "You wrote",
+    edit: "Edit",
+    previewLabel: "On your home screen",
+    button: "Set my intention",
   },
   closing: {
     title: "Your oasis is ready.",
@@ -58,6 +70,13 @@ export const copy = {
     body: "Please check your connection and try again.",
   },
 };
+
+// One question for every season. "Now, " only follows on from a journal entry.
+export function intentionQuestion(wroteEntry) {
+  return wroteEntry
+    ? "Now, in a few words, what matters most to you this season?"
+    : "In a few words, what matters most to you this season?";
+}
 
 // "You're in a Building season." / "You're in an Understanding season.",
 // in parts so the season name can be set in a stronger weight.

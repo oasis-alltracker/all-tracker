@@ -15,7 +15,7 @@ export default function NameStep({ name, setName, progress, onNext }) {
   return (
     <StepLayout
       progress={progress}
-      liftFooterOnly
+      glide
       footer={<PrimaryButton title={copy.continue} onPress={onNext} />}
     >
       <StepHeader label={copy.name.label} question={copy.name.question} />

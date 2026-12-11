@@ -10,6 +10,7 @@ import Toast from "react-native-toast-message";
 import { getSeason, makeStyles } from "../../theme";
 import navigationService from "../../navigators/navigationService";
 import { saveOnboarding } from "./saveOnboarding";
+import { createSaveState } from "./saveSteps";
 import { copy } from "./copy";
 import WelcomeStep from "./steps/WelcomeStep";
 import NameStep from "./steps/NameStep";
@@ -17,6 +18,7 @@ import SeasonStep from "./steps/SeasonStep";
 import HabitsStep from "./steps/HabitsStep";
 import TasksStep from "./steps/TasksStep";
 import JournalStep from "./steps/JournalStep";
+import IntentionStep from "./steps/IntentionStep";
 import ClosingStep from "./steps/ClosingStep";
 
 // Stream O onboarding (O-01–O-07), shown after Terms for a new account:
@@ -38,9 +40,10 @@ export default function OnboardingFlow() {
   const [habits, setHabits] = useState([]);
   const [tasks, setTasks] = useState([]);
   const [journalText, setJournalText] = useState("");
+  const [intention, setIntention] = useState("");
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(null); // counts for the closing copy
-  const savedKeys = useRef(new Set()); // makes a retried save idempotent
+  const saveState = useRef(null); // lets a retry carry on where it stopped
 
   const season = seasonKey ? getSeason(seasonKey) : null;
   const steps = [
@@ -60,7 +63,8 @@ export default function OnboardingFlow() {
     setIndex((i) => i + delta);
   };
 
-  const finish = async ({ skipHabits = false } = {}) => {
+  const finish = async ({ skipHabits = false, skipIntention = false } = {}) => {
+    saveState.current ??= createSaveState();
     setSaving(true);
     try {
       const result = await saveOnboarding(
@@ -70,8 +74,9 @@ export default function OnboardingFlow() {
           habits: skipHabits ? [] : habits,
           tasks,
           journalText,
+          intention: skipIntention ? "" : intention,
         },
-        savedKeys.current,
+        saveState.current,
       );
       setSaved(result);
       go(1);
@@ -98,6 +103,15 @@ export default function OnboardingFlow() {
       finish({ skipHabits: true });
     } else {
       setHabits([]);
+      go(1);
+    }
+  };
+
+  const skipIntention = () => {
+    setIntention("");
+    if (isLastSetupStep) {
+      finish({ skipIntention: true });
+    } else {
       go(1);
     }
   };
@@ -157,6 +171,21 @@ export default function OnboardingFlow() {
           prompt={season.journalPrompt}
           text={journalText}
           setText={setJournalText}
+          onSkip={() => go(1)}
+        />
+      );
+      break;
+    case "intention":
+      content = (
+        <IntentionStep
+          {...shared}
+          season={seasonKey}
+          name={name}
+          journalText={journalText}
+          intention={intention}
+          setIntention={setIntention}
+          onEditEntry={() => go(-1)} // the journal is always the step before
+          onSkip={skipIntention}
         />
       );
       break;
@@ -165,6 +194,7 @@ export default function OnboardingFlow() {
         <ClosingStep
           season={season}
           saved={saved}
+          intention={intention.trim()}
           progress={progress}
           onDone={enterApp}
         />

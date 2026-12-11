@@ -4,8 +4,8 @@ import UserAPI from "../../api/user/userAPI";
 import HabitsAPI from "../../api/habits/habitsAPI";
 import ToDosAPI from "../../api/toDos/toDosAPI";
 import JournalEntriesAPI from "../../api/journal/journalEntriesAPI";
-import { appDay, endOfThisWeek, toTimeString } from "../../utils/dates";
 import { getSeason } from "../../theme";
+import { runSaves } from "./saveSteps";
 
 // The legacy dashboard (screens/Main.js, DrawerScreen.js) reads
 // user.trackingPreferences without a null check and decides which sections
@@ -21,96 +21,53 @@ const LEGACY_TRACKING_PREFERENCES = {
   sleepSelected: false,
 };
 
-// Saves everything the user entered, then marks setup complete (last, so a
-// half-finished save never lets the user skip onboarding).
+// Saves everything the user entered (see saveSteps.js for what and how).
 //
-//   draft  { name, season, habits: [{ name, emoji, linkedEntryType? }], tasks: [string], journalText }
-//   saved  a Set that survives retries: each write adds its key, and a retry
-//          skips keys already there, so a failed save can be retried without
-//          duplicating the habits/tasks that did go through.
+//   draft  { name, season, habits: [{ name, emoji, linkedEntryType? }],
+//            tasks: [string], journalText, intention }
+//   saved  from createSaveState(); pass the same one again to retry
 //
 // Throws on the first failure; the caller shows an error and lets the user retry.
-// Returns what was saved, for the closing screen's copy.
 export async function saveOnboarding(draft, saved) {
   const token = await getAccessToken();
-  const now = new Date();
-  const dateStamp = appDay(now);
-  const { season } = draft;
-  const steps = getSeason(season).onboarding.steps;
+  const season = getSeason(draft.season);
 
-  const once = async (key, write) => {
-    if (saved.has(key)) return;
-    await write();
-    saved.add(key);
-  };
-  const expectOk = ({ status }) => {
-    if (status !== 200) throw new Error(`User update failed (${status})`);
-  };
-
-  await once(`season:${season}`, () =>
-    SeasonsAPI.createSeason(token, season, dateStamp),
+  const result = await runSaves(
+    {
+      ...draft,
+      steps: season.onboarding.steps,
+      journalPrompt: season.journalPrompt,
+    },
+    saved,
+    apiFor(token),
   );
 
-  const name = draft.name.trim();
-  if (name) {
-    await once(`name:${name}`, async () =>
-      expectOk(await UserAPI.updateName(name, token)),
-    );
-  }
+  // DEV ONLY: reads it all back and reports in the Metro terminal.
+  if (__DEV__) require("../../dev/checkOnboarding").default(token, draft, saved);
 
-  const habits = steps.includes("habits") ? draft.habits : [];
-  for (const habit of habits) {
-    await once(`habit:${habit.name}`, () =>
-      HabitsAPI.createHabit(token, {
-        name: habit.name,
-        emoji: habit.emoji,
-        // Library habits like Journal tick themselves off later (Stream J/F/N).
-        ...(habit.linkedEntryType && {
-          linkedEntryType: habit.linkedEntryType,
-        }),
-        isPositive: true,
-        threshold: 1,
-        season,
-        dateStamp,
-      }),
-    );
-  }
+  return result;
+}
 
-  const tasks = steps.includes("tasks") ? draft.tasks : [];
-  const dueDateStamp = endOfThisWeek(dateStamp);
-  for (const task of tasks) {
-    await once(`task:${task}`, () =>
-      ToDosAPI.createToDo(token, {
-        name: task,
-        description: "",
-        dateStamp: dueDateStamp,
-      }),
-    );
-  }
+const expectOk = ({ status }) => {
+  if (status !== 200) throw new Error(`User update failed (${status})`);
+};
 
-  const journalText = draft.journalText.trim();
-  if (journalText) {
-    await once(`journal:${journalText}`, () =>
-      JournalEntriesAPI.createJournalEntry(token, {
-        entryType: "guided_prompt",
-        season,
-        dateStamp,
-        time: toTimeString(now),
-        promptText: getSeason(season).journalPrompt,
-        bodyText: journalText,
-      }),
-    );
-  }
-
-  await once("setupComplete", async () =>
-    expectOk(
-      await UserAPI.updateUser(true, LEGACY_TRACKING_PREFERENCES, token),
-    ),
-  );
-
+function apiFor(token) {
   return {
-    habits: habits.length,
-    tasks: tasks.length,
-    journal: journalText !== "",
+    createSeason: async (season, day) =>
+      (await SeasonsAPI.createSeason(token, season, day)).ID,
+    updateSeason: (ID, changes) => SeasonsAPI.updateSeason(token, ID, changes),
+    updateName: async (name) => expectOk(await UserAPI.updateName(name, token)),
+    createHabit: (habit) => HabitsAPI.createHabit(token, habit),
+    createToDo: (toDo) => ToDosAPI.createToDo(token, toDo),
+    createJournalEntry: async (entry) =>
+      (await JournalEntriesAPI.createJournalEntry(token, entry)).ID,
+    updateJournalEntry: (ID, bodyText) =>
+      JournalEntriesAPI.updateJournalEntry(token, ID, { bodyText }),
+    deleteJournalEntry: (ID) => JournalEntriesAPI.deleteJournalEntry(token, ID),
+    completeSetup: async () =>
+      expectOk(
+        await UserAPI.updateUser(true, LEGACY_TRACKING_PREFERENCES, token),
+      ),
   };
 }

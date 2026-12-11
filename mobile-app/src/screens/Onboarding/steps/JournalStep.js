@@ -1,7 +1,7 @@
 import React from "react";
 import { Text, TextInput, View } from "react-native";
 import { makeStyles, useOasisTheme } from "../../../theme";
-import { PrimaryButton } from "../../../components/ui";
+import { PrimaryButton, SecondaryTextButton } from "../../../components/ui";
 import StepLayout, {
   StepHeader,
   useStepLayout,
@@ -9,8 +9,9 @@ import StepLayout, {
 import { copy } from "../copy";
 
 // Journal moment (mock #screen-journal): the user's first entry, on their
-// season's prompt. Saved as a guided_prompt entry (saveOnboarding). Leaving
-// it empty saves nothing.
+// season's prompt. Saved as a guided_prompt entry (saveOnboarding). Continue
+// needs some writing; Skip is the way past without any. Skip fades out once
+// they start, so a stray tap can't lose an entry.
 export default function JournalStep({
   prompt, // season.journalPrompt
   text,
@@ -18,18 +19,39 @@ export default function JournalStep({
   progress,
   onBack,
   onNext,
+  onSkip,
   saving,
 }) {
+  const styles = useStyles();
+  const empty = text.trim() === "";
+
   return (
     <StepLayout
       progress={progress}
       onBack={onBack}
       footer={
-        <PrimaryButton
-          title={copy.continue}
-          onPress={onNext}
-          loading={saving}
-        />
+        <>
+          <PrimaryButton
+            title={copy.continue}
+            onPress={onNext}
+            disabled={empty}
+            loading={saving}
+          />
+          {/* Keeps its space when hidden, so the page doesn't jump. */}
+          <View
+            style={!empty && styles.hidden}
+            pointerEvents={empty ? "auto" : "none"}
+            accessibilityElementsHidden={!empty}
+            importantForAccessibility={empty ? "auto" : "no-hide-descendants"}
+          >
+            <SecondaryTextButton
+              title={copy.journal.skip}
+              onPress={onSkip}
+              disabled={saving}
+              style={styles.skip}
+            />
+          </View>
+        </>
       }
     >
       <StepHeader
@@ -73,6 +95,8 @@ function PromptBox({ prompt, text, setText }) {
 }
 
 const useStyles = makeStyles((t) => ({
+  skip: { marginTop: t.sp.sm },
+  hidden: { opacity: 0 },
   box: {
     flex: 1,
     backgroundColor: t.onboarding.journalMoment,
