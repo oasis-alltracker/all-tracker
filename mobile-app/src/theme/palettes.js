@@ -36,6 +36,7 @@ const light = {
 
     // Overlays
     scrim: "rgba(0,0,0,0.35)", // backdrop behind bottom sheets (mocks)
+    veil: "rgba(250,248,244,0.75)", // background, see-through: behind a loading spinner
   },
 
   // Two-stop gradients, drawn top-left → bottom-right (CSS 135deg).

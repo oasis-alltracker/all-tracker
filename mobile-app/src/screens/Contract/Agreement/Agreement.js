@@ -1,28 +1,22 @@
-import React, { useState, useContext } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  useWindowDimensions,
-  Platform,
-} from "react-native";
-import { Button } from "../../../components";
+import React, { useState } from "react";
+import { Linking, Pressable, Text, View } from "react-native";
+import { StatusBar } from "expo-status-bar";
 import navigationService from "../../../navigators/navigationService";
 import Toast from "react-native-toast-message";
-import CheckBox from "../../../assets/icons/checkbox";
 import NotificationsHandler from "../../../api/notifications/notificationsHandler";
 import { getAccessToken } from "../../../user/keychain";
-import Spinner from "react-native-loading-spinner-overlay";
-import { ValueSheet } from "../../../ValueSheet";
-import { ThemeContext } from "../../../contexts/ThemeProvider";
-import { sharedStyles } from "../../styles";
+import { makeStyles } from "../../../theme";
+import { PressableScale, PrimaryButton } from "../../../components/ui";
+import LoadingOverlay from "../../../components/auth/LoadingOverlay";
+import StepLayout from "../../Onboarding/components/StepLayout";
+
+// The repo is public on purpose, so people can check there's nothing hidden.
+const CODE_URL = "https://github.com/oasis-alltracker/all-tracker";
 
 const Agreement = () => {
-  const { width, height } = useWindowDimensions();
+  const styles = useStyles();
   const [checked, setChecked] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const theme = useContext(ThemeContext).value;
   const onPressContinue = async () => {
     if (checked) {
       setIsLoading(true);
@@ -105,128 +99,145 @@ const Agreement = () => {
   };
 
   return (
-    <View style={[styles.container, sharedStyles["pageBackground_" + theme]]}>
-      <Spinner visible={isLoading}></Spinner>
-      <View style={styles.view}>
-        <View style={[styles.center, { marginTop: height * 0.16 }]}>
-          <Text style={[styles.title, sharedStyles["textColour_" + theme]]}>
+    <StepLayout
+      footer={
+        <PrimaryButton title="Continue" onPress={() => onPressContinue()} />
+      }
+    >
+      <StatusBar style="dark" />
+      <LoadingOverlay visible={isLoading} />
+      <View style={styles.main}>
+        <View style={styles.headline}>
+          <Text style={styles.title} accessibilityRole="header">
             Welcome to Oasis!
           </Text>
-          <TouchableOpacity
-            onPress={() => navigationService.navigate("termsOfService")}
-            style={styles.linkBtn}
-          >
-            <Text
-              style={[
-                styles.linkText,
-                sharedStyles["textColour_" + theme],
-                { marginVertical: height * 0.004 },
-              ]}
-            >
-              Read our <Text style={styles.boldText}>Terms of Service</Text>
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => navigationService.navigate("privacyPolicy")}
-            style={styles.linkBtn}
-          >
-            <Text
-              style={[
-                styles.linkText,
-                sharedStyles["textColour_" + theme],
-                { marginVertical: height * 0.004 },
-              ]}
-            >
-              Read the <Text style={styles.boldText}>Privacy Policy</Text>
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => navigationService.navigate("userAgreement")}
-            style={styles.linkBtn}
-          >
-            <Text
-              style={[
-                styles.linkText,
-                sharedStyles["textColour_" + theme],
-                { marginVertical: height * 0.004 },
-              ]}
-            >
-              Read the <Text style={styles.boldText}>User Agreement</Text>
-            </Text>
-          </TouchableOpacity>
-          <View
-            style={[
-              styles.row,
-              { marginTop: height * 0.06, marginBottom: height * 0.04 },
-            ]}
-          >
-            <TouchableOpacity onPress={() => setChecked((pr) => !pr)}>
-              <CheckBox checked={checked} />
-            </TouchableOpacity>
-            <Text
-              style={[
-                styles.agreementText,
-                sharedStyles["textColour_" + theme],
-              ]}
-            >
-              I understand and agree to the{" "}
-              <Text style={styles.boldText}>Terms of Service</Text>, including
-              the <Text style={styles.boldText}>Privacy Policy</Text> and{" "}
-              <Text style={styles.boldText}>User Agreement</Text>
-            </Text>
-          </View>
+          <Text style={styles.quote}>Your words belong to you.</Text>
         </View>
-        <Button
-          positiveSelect={true}
-          onPress={() => onPressContinue()}
-          style={styles.nextButton}
+
+        <Text style={styles.trust}>
+          Our code is public, and you can delete{"\n"}everything anytime.
+        </Text>
+        <Pressable
+          onPress={() => Linking.openURL(CODE_URL).catch(() => {})}
+          accessibilityRole="link"
+          style={({ pressed }) => [styles.code, pressed && styles.pressed]}
         >
-          Continue
-        </Button>
+          <Text style={styles.codeText}>See our code</Text>
+        </Pressable>
+
+        <View style={styles.links}>
+          <DocumentLink
+            before="Read our "
+            name="Terms of Service"
+            onPress={() => navigationService.navigate("termsOfService")}
+          />
+          <DocumentLink
+            before="Read the "
+            name="Privacy Policy"
+            onPress={() => navigationService.navigate("privacyPolicy")}
+          />
+          <DocumentLink
+            before="Read the "
+            name="User Agreement"
+            onPress={() => navigationService.navigate("userAgreement")}
+          />
+        </View>
       </View>
-    </View>
+
+      <View style={styles.agree}>
+        <Pressable
+          onPress={() => setChecked((pr) => !pr)}
+          hitSlop={12}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked }}
+          style={[styles.box, checked && styles.boxChecked]}
+        >
+          {checked ? <Text style={styles.tick}>✓</Text> : null}
+        </Pressable>
+        <Text style={styles.agreeText}>
+          I understand and agree to the{" "}
+          <Text style={styles.strong}>Terms of Service</Text>, including the{" "}
+          <Text style={styles.strong}>Privacy Policy</Text> and{" "}
+          <Text style={styles.strong}>User Agreement</Text>
+        </Text>
+      </View>
+    </StepLayout>
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
+function DocumentLink({ before, name, onPress }) {
+  const styles = useStyles();
+  return (
+    <PressableScale onPress={onPress} style={styles.link}>
+      <Text style={styles.linkText}>
+        {before}
+        <Text style={styles.linkName}>{name}</Text>
+      </Text>
+    </PressableScale>
+  );
+}
+
+const useStyles = makeStyles((t) => ({
+  // Everything above the agreement, centred in the space that's left.
+  main: { flex: 1, justifyContent: "center", alignItems: "center" },
+  // The title and the quote read as one headline.
+  headline: { alignItems: "center", gap: t.sp.xs, marginBottom: t.sp.xl },
   title: {
-    fontSize: 34,
+    ...t.text.completionTitle,
+    color: t.colors.text,
     textAlign: "center",
-    fontFamily: ValueSheet.fonts.primaryBold,
-    marginBottom: 50,
   },
-  linkBtn: {
-    marginVertical: 10,
+  quote: {
+    ...t.text.firstEntryPrompt,
+    color: t.colors.text,
+    textAlign: "center",
   },
-  row: {
-    flexDirection: "row",
+  trust: {
+    ...t.text.onboardingGuidance,
+    color: t.colors.textMuted,
+    textAlign: "center",
   },
-  agreementText: {
-    fontSize: 18,
-    fontFamily: ValueSheet.fonts.primaryFont,
-    marginLeft: 15,
-    flex: 1,
-  },
-  linkText: {
-    fontSize: 18,
-    fontFamily: ValueSheet.fonts.primaryFont,
+  code: { minHeight: 44, justifyContent: "center" },
+  codeText: {
+    ...t.text.bodyLight,
+    fontFamily: t.fonts.sansMedium,
+    color: t.colors.text,
     textDecorationLine: "underline",
   },
-  boldText: {
-    fontFamily: ValueSheet.fonts.primaryBold,
+  pressed: { opacity: 0.5 },
+  links: { alignItems: "center", marginTop: t.sp.xxxl },
+  link: { minHeight: 44, alignItems: "center", justifyContent: "center" },
+  linkText: { ...t.text.onboardingTask, color: t.colors.textMuted },
+  linkName: {
+    fontFamily: t.fonts.sansMedium,
+    color: t.colors.text,
+    textDecorationLine: "underline",
   },
-  center: {
+  // Next to Continue, since that's what it's for.
+  agree: {
+    flexDirection: "row",
+    gap: t.sp.md,
+    marginTop: t.sp.lg,
+    marginBottom: t.sp.sm,
+  },
+  // The box on onboarding's tasks, with a ticked state.
+  box: {
+    width: 22,
+    height: 22,
+    borderRadius: 6,
+    borderWidth: 1.5,
+    borderColor: t.colors.border,
+    backgroundColor: t.colors.surface,
     alignItems: "center",
+    justifyContent: "center",
   },
-  view: {
-    flex: 1,
-    padding: 20,
-    justifyContent: "space-between",
-    paddingBottom: 50,
+  boxChecked: {
+    backgroundColor: t.colors.primary,
+    borderColor: t.colors.primary,
   },
-});
+  tick: { ...t.text.habitToggleCheck, color: t.colors.onPrimary },
+  agreeText: { ...t.text.onboardingGuidance, color: t.colors.text, flex: 1 },
+  strong: { fontFamily: t.fonts.sansMedium },
+}));
 
 export default Agreement;
