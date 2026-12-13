@@ -1,5 +1,6 @@
 import React from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "./Text";
 import { makeStyles } from "../../theme";
 
 // HabitPill (DS-02 addition): compact habit pill on the home Daily Practice
@@ -94,7 +95,7 @@ const useStyles = makeStyles((t) => ({
     width: 5,
     height: 5,
     borderRadius: 999,
-    backgroundColor: t.colors.placeholder,
+    backgroundColor: t.colors.dotIdle,
   },
   dotDone: { backgroundColor: t.colors.fulfilledText },
   label: { ...t.text.habitPill, color: t.colors.text },

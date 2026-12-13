@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Keyboard, Text, TextInput, View } from "react-native";
+import { Keyboard, View } from "react-native";
+import { Text, TextInput } from "../../../components/ui/Text";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -267,8 +268,8 @@ const useStyles = makeStyles((t) => ({
     borderColor: t.colors.text,
     backgroundColor: t.colors.surfaceWarm,
   },
-  tileEmoji: { ...t.text.chipEmoji, fontSize: 20 },
-  tileAny: { ...t.text.chipEmoji, fontSize: 20, color: t.colors.textMuted },
+  tileEmoji: t.text.tileEmoji,
+  tileAny: { ...t.text.tileEmoji, color: t.colors.textMuted },
   hint: {
     ...t.text.small,
     color: t.colors.textMuted,

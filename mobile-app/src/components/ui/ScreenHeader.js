@@ -1,5 +1,6 @@
 import React from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
+import { Text } from "./Text";
 import { makeStyles } from "../../theme";
 
 // ScreenHeader (DS-02 addition): the nav row at the top of each section

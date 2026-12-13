@@ -1,12 +1,16 @@
 import React, { useEffect, useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "../../../components/ui/Text";
 import { makeStyles } from "../../../theme";
 import {
   PressableScale,
   PrimaryButton,
   SecondaryTextButton,
 } from "../../../components/ui";
-import StepLayout, { StepHeader } from "../components/StepLayout";
+import StepLayout, {
+  StepHeader,
+  useStepLayout,
+} from "../components/StepLayout";
 import HabitGrid from "../components/HabitGrid";
 import HabitLibrarySheet from "../components/HabitLibrarySheet";
 import AddHabitSheet from "../components/AddHabitSheet";
@@ -92,6 +96,7 @@ export default function HabitsStep({
       progress={progress}
       onBack={onBack}
       ignoreKeyboard
+      snugBottom
       footer={
         <>
           <PrimaryButton
@@ -100,12 +105,7 @@ export default function HabitsStep({
             loading={saving}
           />
           {config.skippable ? (
-            <SecondaryTextButton
-              title={copy.skip}
-              onPress={onSkip}
-              disabled={saving}
-              style={styles.skip}
-            />
+            <SkipButton onPress={onSkip} disabled={saving} />
           ) : null}
         </>
       }
@@ -170,6 +170,22 @@ export default function HabitsStep({
   );
 }
 
+// "Skip": when the step is short of room it sits closer under Continue, its
+// touch area kept at 44pt by hitSlop.
+function SkipButton({ onPress, disabled }) {
+  const styles = useStyles();
+  const { compact } = useStepLayout();
+  return (
+    <SecondaryTextButton
+      title={copy.skip}
+      onPress={onPress}
+      disabled={disabled}
+      style={compact ? styles.skipShort : styles.skip}
+      hitSlop={compact ? SKIP_SLOP : undefined}
+    />
+  );
+}
+
 // Two quiet links on one centred row, "A · B". If they don't fit (large text)
 // they stack instead, without the dot.
 function LinksRow({ children }) {
@@ -210,6 +226,8 @@ function LinksRow({ children }) {
   );
 }
 
+const SKIP_SLOP = { top: 4, bottom: 10, left: 10, right: 10 };
+
 const same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
 const useStyles = makeStyles((t) => ({
@@ -222,7 +240,7 @@ const useStyles = makeStyles((t) => ({
     padding: 14,
     alignItems: "center",
   },
-  addOwnCompact: { marginTop: t.sp.sm, paddingVertical: 10 },
+  addOwnCompact: { marginTop: 6, paddingVertical: t.sp.sm },
   addOwnText: { ...t.text.chipLabel, color: t.colors.textMuted },
   dimmed: { opacity: 0.4 },
   links: {
@@ -235,4 +253,5 @@ const useStyles = makeStyles((t) => ({
   link: { flexShrink: 0 },
   dot: { ...t.text.buttonSecondary, color: t.colors.textMuted },
   skip: { marginTop: t.sp.sm },
+  skipShort: { marginTop: t.sp.xs, minHeight: 0, paddingVertical: 6 },
 }));

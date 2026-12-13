@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
+import { Text } from "../../../components/ui/Text";
 import { getSeason, makeStyles } from "../../../theme";
 import {
   PrimaryButton,
@@ -87,7 +88,7 @@ export default function IntentionStep({
           <StepHeader
             label={copy.intention.label}
             question={intentionQuestion(wrote !== "")}
-            tight
+            tight={!!wrote} // only when the card sits above it
           />
           <Text style={[styles.subtext, compact && styles.subtextShort]}>
             {copy.intention.subtext}
@@ -176,7 +177,7 @@ const useStyles = makeStyles((t) => ({
     alignItems: "center",
     justifyContent: "center",
   },
-  avatarEmoji: { fontSize: 19 },
+  avatarEmoji: t.text.avatarEmoji,
   greeting: { flex: 1, gap: 5 },
   greetingName: { ...t.text.greetingName, color: t.colors.text },
   greetingLine: { ...t.text.seasonalCopy, color: t.colors.textMuted },

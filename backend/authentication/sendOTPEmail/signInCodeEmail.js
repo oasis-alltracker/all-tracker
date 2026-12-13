@@ -10,7 +10,7 @@ const COLORS = {
   surface: "#ffffff",
   border: "#ece7de",
   text: "#2a2825",
-  muted: "#6b6660", // darker than the app's muted grey, for small text
+  muted: "#665f59", // the app's muted grey (textMuted)
 };
 const SERIF = "'Cormorant Garamond', Georgia, 'Times New Roman', serif";
 const SANS = "'DM Sans', Helvetica, Arial, sans-serif";

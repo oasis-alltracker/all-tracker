@@ -1,5 +1,5 @@
 import React from "react";
-import { Text } from "react-native";
+import { Text } from "../../../components/ui/Text";
 import { makeStyles } from "../../../theme";
 import { PrimaryButton, TextField } from "../../../components/ui";
 import StepLayout, { StepHeader } from "../components/StepLayout";

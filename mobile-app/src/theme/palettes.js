@@ -17,8 +17,12 @@ const light = {
 
     // Text
     text: "#2a2825",
-    textMuted: "#9a9590",
-    placeholder: "#c8c4be", // input placeholder (from mocks)
+    // Readability pass (decided 2026-12-13): darker than the mocks so small
+    // text passes 4.5:1 on every surface, the pink journal box included
+    // (unitTests/readability.test.mjs checks). Mocks: #9a9590, #c8c4be.
+    textMuted: "#665f59",
+    placeholder: "#8f8a84", // input placeholder: 3:1, lighter than real text
+    dotIdle: "#c8c4be", // "not done" dot on a habit pill (a shape, not text)
 
     // Primary action (dark button) and the text that sits on it
     primary: "#2a2825",
@@ -26,11 +30,11 @@ const light = {
 
     // Fulfilled / success (universal across features)
     fulfilledBg: "#e4f5ec",
-    fulfilledText: "#4a9e6a",
+    fulfilledText: "#367249", // ✓ marks and the done "3/8" badge (mocks: #4a9e6a)
     fulfilledBorder: "#b8e8c4",
 
     // Semantic accents
-    overdue: "#c4724a", // muted terracotta
+    overdue: "#a45935", // muted terracotta (mocks: #c4724a)
     accent: "#ede8f8", // lavender: progress views, season chips, soft-selected pills
     accentBorder: "#c8bef0", // border for lavender soft-selected pills (fitness mock)
 

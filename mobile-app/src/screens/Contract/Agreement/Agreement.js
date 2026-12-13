@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Linking, Pressable, Text, View } from "react-native";
+import { Linking, Pressable, View } from "react-native";
+import { Text } from "../../../components/ui/Text";
 import { StatusBar } from "expo-status-bar";
 import navigationService from "../../../navigators/navigationService";
 import Toast from "react-native-toast-message";

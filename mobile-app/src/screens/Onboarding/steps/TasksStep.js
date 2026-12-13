@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { Keyboard, Pressable, Text, View } from "react-native";
+import { Keyboard, Pressable, View } from "react-native";
+import { Text } from "../../../components/ui/Text";
 import { makeStyles } from "../../../theme";
 import { PrimaryButton } from "../../../components/ui";
 import StepLayout, { StepHeader } from "../components/StepLayout";

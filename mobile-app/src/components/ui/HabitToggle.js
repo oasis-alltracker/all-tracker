@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { Text } from "react-native";
+import { Text } from "./Text";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,

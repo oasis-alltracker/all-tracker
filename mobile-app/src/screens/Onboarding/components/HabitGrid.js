@@ -1,5 +1,6 @@
 import React from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "../../../components/ui/Text";
 import { makeStyles } from "../../../theme";
 import { PressableScale } from "../../../components/ui";
 
@@ -64,7 +65,7 @@ function pairs(items) {
 
 const useStyles = makeStyles((t) => ({
   grid: { gap: 10 },
-  gridCompact: { gap: t.sp.sm },
+  gridCompact: { gap: 6 },
   row: { flexDirection: "row", gap: 10 },
   chip: {
     flex: 1,
@@ -78,7 +79,7 @@ const useStyles = makeStyles((t) => ({
     padding: 14,
     boxShadow: "0 2px 8px rgba(0,0,0,0.03)",
   },
-  chipCompact: { paddingVertical: 10 },
+  chipCompact: { paddingVertical: t.sp.sm },
   chipSelected: {
     borderColor: t.colors.text,
     backgroundColor: t.colors.surfaceWarm,

@@ -1,5 +1,6 @@
 import React from "react";
-import { Image, Text, View } from "react-native";
+import { Image, View } from "react-native";
+import { Text } from "../ui/Text";
 import { StatusBar } from "expo-status-bar";
 import navigationService from "../../navigators/navigationService";
 import { makeStyles } from "../../theme";

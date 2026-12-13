@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { TextInput } from "react-native";
+import { TextInput } from "./Text";
 import { makeStyles, useOasisTheme } from "../../theme";
 
 // TextField (DS-02 addition): the input used inside sheets (task name, meal

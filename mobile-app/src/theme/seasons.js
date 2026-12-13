@@ -210,7 +210,7 @@ export const seasons = {
       habits: {
         question: "What practices help you feel more like yourself?",
         guidance:
-          "In a season of understanding, the best habits are the ones that create space — for stillness, reflection, and noticing.",
+          "Choose practices that give you space to notice. Fewer is better.",
         suggestions: getHabits(PRESET_HABITS.understanding),
         // Skippable (decided 2026-11-17): a noticing season, no pressure to commit.
         skippable: true,
@@ -244,7 +244,7 @@ export const seasons = {
         question:
           "Is there one small thing you'd like to do for yourself each day?",
         guidance:
-          "It doesn't have to be ambitious. Even the smallest act of care counts. And if now isn't the right time — that's okay too. You can always come back to this.",
+          "One small thing is enough. You can also skip this for now.",
         suggestions: getHabits(PRESET_HABITS.restoring),
         // "One small thing" (decided 2026-11-17): picking another swaps it.
         max: 1,
