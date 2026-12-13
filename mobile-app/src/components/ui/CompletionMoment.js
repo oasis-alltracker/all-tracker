@@ -1,5 +1,6 @@
 import React, { useEffect } from "react";
-import { Modal, Text, View } from "react-native";
+import { Modal, View } from "react-native";
+import { Text } from "./Text";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,

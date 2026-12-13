@@ -1,5 +1,6 @@
 import React from "react";
-import { Text, TextInput, View } from "react-native";
+import { View } from "react-native";
+import { Text, TextInput } from "../../../components/ui/Text";
 import { makeStyles, useOasisTheme } from "../../../theme";
 import { PrimaryButton, SecondaryTextButton } from "../../../components/ui";
 import StepLayout, {
@@ -119,8 +120,7 @@ const useStyles = makeStyles((t) => ({
   },
   promptTight: { marginBottom: t.sp.md },
   input: {
-    ...t.text.input,
-    lineHeight: 22,
+    ...t.text.journalInput,
     color: t.colors.text,
     backgroundColor: t.colors.surface,
     borderRadius: t.radius.item,

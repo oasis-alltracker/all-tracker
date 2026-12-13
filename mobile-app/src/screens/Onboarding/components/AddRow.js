@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Keyboard, Text, View } from "react-native";
+import { Keyboard, View } from "react-native";
+import { Text } from "../../../components/ui/Text";
 import { makeStyles } from "../../../theme";
 import { PressableScale, TextField } from "../../../components/ui";
 

@@ -5,10 +5,10 @@ import React, { useContext, useRef, useState } from "react";
 import {
   Pressable,
   ScrollView,
-  Text,
   View,
   useWindowDimensions,
 } from "react-native";
+import { Text } from "../components/ui/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ThemeContext } from "../contexts/ThemeProvider";
 import {

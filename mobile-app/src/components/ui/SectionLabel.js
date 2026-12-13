@@ -1,5 +1,5 @@
 import React from "react";
-import { Text } from "react-native";
+import { Text } from "./Text";
 import { makeStyles } from "../../theme";
 
 // SectionLabel (DS-02): 9px uppercase, 1.5 letter spacing, muted (Master Spec §1).

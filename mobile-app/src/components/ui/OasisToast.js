@@ -1,5 +1,6 @@
 import React from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
+import { Text } from "./Text";
 import Toast from "react-native-toast-message";
 import { makeStyles } from "../../theme";
 
@@ -54,5 +55,5 @@ const useStyles = makeStyles((t) => ({
     fontFamily: t.fonts.sansMedium,
     color: t.colors.text,
   },
-  body: { ...t.text.bodyLight, lineHeight: 19, color: t.colors.textMuted },
+  body: { ...t.text.toastBody, color: t.colors.textMuted },
 }));

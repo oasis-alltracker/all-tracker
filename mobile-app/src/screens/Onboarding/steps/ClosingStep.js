@@ -1,5 +1,6 @@
 import React from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "../../../components/ui/Text";
 import { makeStyles } from "../../../theme";
 import { PrimaryButton } from "../../../components/ui";
 import StepLayout from "../components/StepLayout";
@@ -75,7 +76,7 @@ const useStyles = makeStyles((t) => ({
     marginBottom: 28,
   },
   checkShort: { marginBottom: t.sp.lg },
-  emoji: { ...t.text.seasonEmoji, fontSize: 32 },
+  emoji: t.text.closingEmoji,
   title: {
     ...t.text.completionTitle,
     color: t.colors.text,

@@ -4,10 +4,10 @@ import {
   Platform,
   Pressable,
   ScrollView,
-  Text,
   View,
   useWindowDimensions,
 } from "react-native";
+import { Text } from "../../../components/ui/Text";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import {
   SafeAreaView,
@@ -24,7 +24,8 @@ import {
 // and kept above the keyboard.
 //
 // Steps are designed to fit without scrolling (decided 2026-11-16):
-//   · `compact`: tighter spacing. On from the start on short screens (iPhone
+//   · `compact`: tighter spacing, never above a step's header (the gap
+//     under the back arrow is the same on every step). On from the start on short screens (iPhone
 //     SE class); on any other phone it switches on the first time the step's
 //     content is measured taller than the space (e.g. the season list on an
 //     iPhone 13), and stays on so the layout can't flip back and forth
@@ -48,6 +49,9 @@ import {
 //                            would rearrange itself behind the sheet, and the layout
 //                            animation KeyboardAvoidingView sets off is app-wide, so it
 //                            would make the sheet jump too
+//   snugBottom               when compact, drop the blank strip above the buttons. For
+//                            steps whose last row already has space in it (the Habits
+//                            links, 44pt tall around one line of text)
 //   children                 nodes, or ({ compact, keyboard }) => nodes
 const SHORT_SCREEN_HEIGHT = 740;
 
@@ -66,6 +70,7 @@ export default function StepLayout({
   footerExtra,
   glide = false,
   ignoreKeyboard = false,
+  snugBottom = false,
   children,
 }) {
   const styles = useStyles();
@@ -81,18 +86,6 @@ export default function StepLayout({
   const [naturalHeight, setNaturalHeight] = useState(0); // glide: unstretched
   const [extraHeight, setExtraHeight] = useState(0);
 
-  const covered = bottom + (footerExtra ? extraHeight : 0);
-  const footerStyle = useAnimatedStyle(() => {
-    const lift = glides ? Math.max(0, keyboardHeight.value - covered) : 0;
-    return { transform: [{ translateY: -lift }] };
-  });
-  const spare = viewportHeight - naturalHeight - CONTENT_BOTTOM;
-  const contentStyle = useAnimatedStyle(() => {
-    const lift = glides ? Math.max(0, keyboardHeight.value - covered) : 0;
-    const shift = Math.max(0, Math.min(lift, lift - spare));
-    return { transform: [{ translateY: -shift }] };
-  });
-
   const overflows = viewportHeight > 0 && contentHeight > viewportHeight + 1;
 
   // Latch compact on the first real overflow. Ignored while the keyboard is
@@ -102,6 +95,24 @@ export default function StepLayout({
     if (overflows && !keyboard && !overflowed) setOverflowed(true);
   }, [overflows, keyboard, overflowed]);
   const compact = short || overflowed;
+  // Blank space under the content, above the buttons. With `snugBottom` it
+  // goes when compact (decided 2026-12-13): nothing on screen shrinks.
+  const contentBottom = compact && snugBottom ? 0 : CONTENT_BOTTOM;
+
+  // Buttons sit lower than the full safe area, still clear of the home
+  // indicator (decided 2026-12-13, to give the steps more room).
+  const bottomGap = bottom - Math.min(bottom, FOOTER_DROP);
+  const covered = bottomGap + (footerExtra ? extraHeight : 0);
+  const footerStyle = useAnimatedStyle(() => {
+    const lift = glides ? Math.max(0, keyboardHeight.value - covered) : 0;
+    return { transform: [{ translateY: -lift }] };
+  });
+  const spare = viewportHeight - naturalHeight - contentBottom;
+  const contentStyle = useAnimatedStyle(() => {
+    const lift = glides ? Math.max(0, keyboardHeight.value - covered) : 0;
+    const shift = Math.max(0, Math.min(lift, lift - spare));
+    return { transform: [{ translateY: -shift }] };
+  });
 
   const layout = { compact, keyboard };
   const body = typeof children === "function" ? children(layout) : children;
@@ -109,7 +120,10 @@ export default function StepLayout({
 
   return (
     <StepLayoutContext.Provider value={layout}>
-      <SafeAreaView edges={["top", "bottom"]} style={styles.screen}>
+      <SafeAreaView
+        edges={["top"]}
+        style={[styles.screen, { paddingBottom: bottomGap }]}
+      >
         {progress !== undefined ? (
           <View style={styles.track}>
             <View
@@ -117,7 +131,7 @@ export default function StepLayout({
             />
           </View>
         ) : null}
-        <View style={[styles.backRow, compact && styles.backRowShort]}>
+        <View style={styles.backRow}>
           {onBack ? (
             <Pressable
               onPress={onBack}
@@ -137,7 +151,10 @@ export default function StepLayout({
         >
           <ScrollView
             style={styles.flex}
-            contentContainerStyle={styles.content}
+            contentContainerStyle={[
+              styles.content,
+              { paddingBottom: contentBottom },
+            ]}
             scrollEnabled={overflows}
             bounces={false}
             showsVerticalScrollIndicator={overflows}
@@ -195,7 +212,14 @@ export function StepHeader({
   if (keyboard && hideWithKeyboard) return null;
 
   return (
-    <View style={[styles.header, (compact || keyboard) && styles.headerTight, tight && styles.headerSnug]}>
+    <View
+      style={[
+        styles.header,
+        compact && styles.headerShort,
+        keyboard && styles.headerKeyboard,
+        tight && styles.headerSnug,
+      ]}
+    >
       {label && !keyboard ? <Text style={styles.label}>{label}</Text> : null}
       <Text style={styles.question} accessibilityRole="header">
         {question}
@@ -211,6 +235,7 @@ export function StepHeader({
 
 const PAD_H = 28; // the mock's screen gutter
 const CONTENT_BOTTOM = 16;
+const FOOTER_DROP = 16; // how far into the bottom safe area the buttons sit
 
 const useStyles = makeStyles((t) => ({
   screen: { flex: 1, backgroundColor: t.colors.background },
@@ -231,11 +256,10 @@ const useStyles = makeStyles((t) => ({
     justifyContent: "center",
     alignItems: "flex-start",
   },
-  backRowShort: { height: 36, paddingTop: t.sp.sm },
   back: { ...t.text.navBack, color: t.colors.textMuted },
   pressed: { opacity: 0.5 },
   // flexGrow lets a step fill the screen (e.g. the journal box) when it fits.
-  content: { flexGrow: 1, paddingHorizontal: PAD_H, paddingBottom: CONTENT_BOTTOM },
+  content: { flexGrow: 1, paddingHorizontal: PAD_H },
   footer: {
     paddingHorizontal: PAD_H,
     paddingTop: t.sp.sm,
@@ -244,7 +268,10 @@ const useStyles = makeStyles((t) => ({
   footerShort: { paddingBottom: t.sp.sm },
   header: { paddingTop: t.sp.xxl, marginBottom: t.sp.xxl },
   headerSnug: { paddingTop: t.sp.lg, marginBottom: t.sp.xs },
-  headerTight: { paddingTop: t.sp.sm, marginBottom: t.sp.lg },
+  // The gap between the back arrow and the header stays the same on every
+  // step (decided 2026-12-13); compact only tightens below the header.
+  headerShort: { marginBottom: t.sp.md },
+  headerKeyboard: { paddingTop: t.sp.sm, marginBottom: t.sp.lg },
   label: {
     ...t.text.onboardingLabel,
     color: t.colors.textMuted,

@@ -1,5 +1,6 @@
 import React from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "../../../components/ui/Text";
 import { SEASON_KEYS, getSeason, makeStyles } from "../../../theme";
 import { PressableScale, PrimaryButton } from "../../../components/ui";
 import StepLayout, { StepHeader } from "../components/StepLayout";
@@ -74,7 +75,7 @@ export default function SeasonStep({
 
 const useStyles = makeStyles((t) => ({
   cards: { gap: t.sp.md },
-  cardsShort: { gap: 10 },
+  cardsShort: { gap: t.sp.sm },
   card: {
     flexDirection: "row",
     alignItems: "center",
@@ -87,7 +88,7 @@ const useStyles = makeStyles((t) => ({
     paddingHorizontal: t.sp.xl,
     ...t.shadow.card,
   },
-  cardShort: { paddingVertical: t.sp.md },
+  cardShort: { paddingVertical: 10 },
   cardSelected: {
     borderColor: t.colors.text,
     backgroundColor: t.colors.surfaceWarm,

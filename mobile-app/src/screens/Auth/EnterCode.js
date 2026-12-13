@@ -110,9 +110,7 @@ export default function EnterCode({ route }) {
 
 const useStyles = makeStyles((t) => ({
   code: {
-    ...t.text.chipEmoji,
-    fontSize: 28,
-    letterSpacing: 10,
+    ...t.text.codeInput,
     textAlign: "center",
     paddingVertical: t.sp.lg,
   },

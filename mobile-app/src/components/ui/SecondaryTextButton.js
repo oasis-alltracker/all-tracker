@@ -1,17 +1,24 @@
 import React from "react";
-import { Text } from "react-native";
+import { Text } from "./Text";
 import { makeStyles } from "../../theme";
 import PressableScale from "./PressableScale";
 
 // SecondaryTextButton (DS-02): quiet muted text action, usually under a
 // PrimaryButton (e.g. "Skip", "Not now"). From the fitness mock's .secondary-btn.
-export default function SecondaryTextButton({ title, onPress, disabled, style }) {
+export default function SecondaryTextButton({
+  title,
+  onPress,
+  disabled,
+  style,
+  hitSlop, // keeps the touch area when a screen makes the button shorter
+}) {
   const styles = useStyles();
   return (
     <PressableScale
       onPress={disabled ? undefined : onPress}
       accessibilityLabel={title}
       disabled={disabled}
+      hitSlop={hitSlop}
       style={[styles.button, disabled && styles.inactive, style]}
     >
       <Text style={styles.label}>{title}</Text>

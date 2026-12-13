@@ -1,5 +1,6 @@
 import React, { useRef } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "../../../components/ui/Text";
 import { makeStyles } from "../../../theme";
 import { HABIT_LIBRARY } from "../../../theme/habits";
 import { BottomSheet, PrimaryButton } from "../../../components/ui";
