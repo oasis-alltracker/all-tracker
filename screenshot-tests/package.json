@@ -1,0 +1,11 @@
+{
+  "name": "oasis-screenshot-tests",
+  "private": true,
+  "type": "module",
+  "description": "Captures real Oasis screens from a web build and compares them with main.",
+  "dependencies": {
+    "pixelmatch": "8.0.0",
+    "playwright": "1.66.0",
+    "pngjs": "7.0.0"
+  }
+}
