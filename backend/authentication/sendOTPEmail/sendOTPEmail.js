@@ -1,3 +1,5 @@
+const { signInCodeEmail } = require("./signInCodeEmail");
+
 class SendOTPEmail {
   constructor(emailDB, emailService) {
     this.emailDB = emailDB;
@@ -18,6 +20,14 @@ class SendOTPEmail {
   }
 
   async sendEmail(otpRequest) {
+    if (otpRequest.signInCode) {
+      await this.emailService.sendMessage(
+        otpRequest.email,
+        signInCodeEmail(otpRequest.signInCode),
+      );
+      return;
+    }
+
     const toAddress = [];
     toAddress.push(otpRequest.email);
     if (otpRequest.otp) {

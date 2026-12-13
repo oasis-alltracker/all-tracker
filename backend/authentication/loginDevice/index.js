@@ -17,15 +17,7 @@ const userDB = new UserDB(dbService);
 
 const ACCESS_TOKEN_SECRET = process.env.ACCESS_TOKEN_SECRET;
 
-// Accounts are keyed by device ID here and by email everywhere else, in the same
-// table. So an email must never pass as a device ID: it would open (or create)
-// that person's account with only a password, no proof they own the email.
-// Real device IDs are UUIDs on iOS and hex on Android, with no "@".
-function isDeviceID(value) {
-  return (
-    typeof value === "string" && value.trim() !== "" && !value.includes("@")
-  );
-}
+const { isDeviceID } = require("../../utils/deviceID");
 
 module.exports.handler = async (event, context, callback) => {
   context.callbackWaitsForEmptyEventLoop = false;

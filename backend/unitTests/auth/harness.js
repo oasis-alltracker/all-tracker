@@ -5,6 +5,26 @@ const crypto = require("crypto");
 
 const SECRET = "test-secret";
 
+// Conditions joined by AND: exists, doesn't exist, equals, or is less than.
+function conditionHolds(params, row) {
+  const names = params.ExpressionAttributeNames;
+  const values = params.ExpressionAttributeValues;
+  return (params.ConditionExpression ?? "")
+    .split(" AND ")
+    .filter(Boolean)
+    .every((test) => {
+      const exists = test.match(/^attribute_(not_)?exists\((.*)\)$/);
+      if (exists) {
+        const there = row?.[names[exists[2]] ?? exists[2]] !== undefined;
+        return exists[1] ? !there : there;
+      }
+      const [, name, operator, value] = test.match(/^(#\w+) (=|<) (:\w+)$/);
+      const now = row?.[names[name]];
+      if (now === undefined) return false;
+      return operator === "=" ? now === values[value] : now < values[value];
+    });
+}
+
 // The slice of the DynamoDB client the sign-in code uses, callback style.
 function fakeTable() {
   const rows = new Map();
@@ -20,13 +40,31 @@ function fakeTable() {
       rows.delete(id(Key));
       done(null, {});
     },
-    // "SET #a = :a, #b = :b", creating the row if it's missing, as DynamoDB does.
+    // Creates the row if it's missing, as DynamoDB does.
     update: (params, done) => {
-      const row = rows.get(id(params.Key)) ?? { ...params.Key };
-      for (const part of params.UpdateExpression.replace("SET ", "").split(",")) {
-        const [name, value] = part.split("=").map((s) => s.trim());
-        row[params.ExpressionAttributeNames[name]] =
-          params.ExpressionAttributeValues[value];
+      const before = rows.get(id(params.Key));
+      if (!conditionHolds(params, before)) {
+        const error = new Error("The conditional request failed");
+        error.name = "ConditionalCheckFailedException";
+        return done(error);
+      }
+      const row = copy(before) ?? { ...params.Key };
+      const names = params.ExpressionAttributeNames;
+      const value = (term) =>
+        term.startsWith(":")
+          ? params.ExpressionAttributeValues[term]
+          : row[names[term]];
+      const [, action, list] = params.UpdateExpression.match(/^(SET|REMOVE) (.*)$/);
+      for (const part of list.split(", ")) {
+        if (action === "REMOVE") {
+          delete row[names[part]];
+          continue;
+        }
+        const [target, terms] = part.split(" = ");
+        row[names[target]] = terms
+          .split(" + ")
+          .map(value)
+          .reduce((a, b) => a + b);
       }
       rows.set(id(params.Key), row);
       done(null, {});
@@ -75,8 +113,9 @@ function setup() {
   process.env.SEND_OTP_URL = "queue";
 
   const table = fakeTable();
-  const emails = []; // { email, otp } or { email, tempPassword }
+  const emails = []; // queued: { email } and an otp, tempPassword or signInCode
   const google = jest.fn();
+  const sent = []; // what SES was asked to send
 
   jest.doMock(
     "@aws-sdk/lib-dynamodb",
@@ -92,6 +131,20 @@ function setup() {
       SQS: class {
         async sendMessage({ MessageBody }) {
           emails.push(JSON.parse(MessageBody));
+        }
+      },
+    }),
+    { virtual: true },
+  );
+  jest.doMock(
+    "@aws-sdk/client-ses",
+    () => ({
+      SES: class {
+        async sendEmail(params) {
+          sent.push(params);
+        }
+        async sendTemplatedEmail(params) {
+          sent.push(params);
         }
       },
     }),
@@ -146,6 +199,7 @@ function setup() {
   beforeEach(() => {
     table.clear();
     emails.length = 0;
+    sent.length = 0;
     google.mockReset();
     jest.spyOn(console, "log").mockImplementation(() => {});
   });
@@ -154,6 +208,7 @@ function setup() {
   return {
     table,
     emails,
+    sent,
     google,
     call,
     accountFor,
