@@ -28,5 +28,24 @@ class EmailService {
       throw new Error("Something went wrong sending the email template.");
     }
   }
+
+  // An email written in code rather than an SES template.
+  async sendMessage(address, { subject, text, html }) {
+    const part = (Data) => ({ Data, Charset: "UTF-8" });
+    try {
+      await this.SES.sendEmail({
+        Source: `Oasis <${this.source}>`,
+        Destination: { ToAddresses: [address] },
+        Message: {
+          Subject: part(subject),
+          Body: { Text: part(text), Html: part(html) },
+        },
+        ConfigurationSetName: this.configurationSetName,
+      });
+    } catch (e) {
+      console.log(e);
+      throw new Error("Something went wrong sending the email.");
+    }
+  }
 }
 module.exports = EmailService;

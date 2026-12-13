@@ -79,6 +79,33 @@ POST https://8svmwrf55j.execute-api.ca-central-1.amazonaws.com/dev/v1/authentica
 }
 ###
 
+//Email a 6-digit sign-in code. New emails get an account when they use it.
+//Answers { sent: true } or { sent: false, reason: "wait" | "limit" }.
+POST https://8svmwrf55j.execute-api.ca-central-1.amazonaws.com/dev/v1/authentication/requestCode
+
+{
+   "email": "hodgerta@gmail.com"
+}
+###
+
+//Sign in with the emailed code. test@test.com uses 123456.
+//Answers tokens or { loginFailed: "incorrectCode" | "expired" | "tooManyTries" }.
+POST https://8svmwrf55j.execute-api.ca-central-1.amazonaws.com/dev/v1/authentication/loginCode
+
+{
+   "email": "YOUR_EMAIL",
+   "code": "123456"
+}
+###
+
+//Does this phone have a device password account?
+POST https://8svmwrf55j.execute-api.ca-central-1.amazonaws.com/dev/v1/authentication/deviceExists
+
+{
+   "deviceID": "asdjfa"
+}
+###
+
 //Login with device.
 POST https://8svmwrf55j.execute-api.ca-central-1.amazonaws.com/dev/v1/authentication/loginDevice
 

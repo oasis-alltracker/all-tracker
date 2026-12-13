@@ -76,7 +76,7 @@ describe("deleteUser", () => {
     ).toEqual(items.map((row) => row.SK));
   });
 
-  it("deletes the user, otp and temp password rows", async () => {
+  it("deletes the user, otp, temp password and sign-in code rows", async () => {
     const dynamo = fakeDynamoDB({});
 
     await new DeleteUser(new DbUtils(dynamo, "table")).deleteUserAndData(
@@ -88,6 +88,7 @@ describe("deleteUser", () => {
         { PK: email, SK: email },
         { PK: email, SK: "otp" },
         { PK: email, SK: "tempPassword" },
+        { PK: email, SK: "signInCode" },
       ]),
     );
   });

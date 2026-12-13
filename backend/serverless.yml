@@ -125,6 +125,39 @@ functions:
           path: v1/authentication/refreshToken
           method: post
           cors: true
+  requestCode:
+    handler: authentication/requestCode/index.handler
+    role:
+      Fn::GetAtt:
+        - requestOTPRole
+        - Arn
+    events:
+      - http:
+          path: v1/authentication/requestCode
+          method: post
+          cors: true
+  loginCode:
+    handler: authentication/loginCode/index.handler
+    role:
+      Fn::GetAtt:
+        - LambdaExecutionRole
+        - Arn
+    events:
+      - http:
+          path: v1/authentication/loginCode
+          method: post
+          cors: true
+  deviceExists:
+    handler: authentication/deviceExists/index.handler
+    role:
+      Fn::GetAtt:
+        - LambdaExecutionRole
+        - Arn
+    events:
+      - http:
+          path: v1/authentication/deviceExists
+          method: post
+          cors: true
   sendOTPEmail:
     handler: authentication/sendOTPEmail/index.handler
     role:
@@ -851,10 +884,12 @@ resources:
                 - Effect: "Allow"
                   Action:
                     - ses:SendTemplatedEmail
+                    - ses:SendEmail
                   Resource: arn:aws:ses:ca-central-1:815127904764:*
                 - Effect: "Allow"
                   Action:
                     - dynamodb:Query
+                    - dynamodb:GetItem
                   Resource:
                     Fn::GetAtt:
                       - trackerTable

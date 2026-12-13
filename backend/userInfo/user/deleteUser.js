@@ -1,3 +1,5 @@
+const { SIGN_IN_CODE_SK } = require("../../utils/signInCode");
+
 class DeleteUser {
   constructor(db) {
     this.DB = db;
@@ -31,6 +33,7 @@ class DeleteUser {
     await this.DB.deleteItems(email, [{ SK: "otp" }]);
     await this.DB.deleteItems(email, [{ SK: "tempPassword" }]);
     await this.DB.deleteItems(email, [{ SK: "emailStatus" }]);
+    await this.DB.deleteItems(email, [{ SK: SIGN_IN_CODE_SK }]);
     await this.DB.deleteItems(`${email}-healthInfo`, [{ SK: "healthInfo" }]);
     await this.DB.deleteItems(`${email}-taskInfo`, [{ SK: "taskInfo" }]);
 
