@@ -150,10 +150,15 @@ for (const key of only) {
     await shot(page, `onboarding-${key}-${n}-${step}`);
 
     if (step === "habits") {
-      const chips = page.locator('[aria-checked="false"]');
-      const pick = Math.min(s.max === 1 ? 1 : 2, await chips.count());
+      // HabitGrid gives each chip accessibilityRole="checkbox", which
+      // react-native-web renders as role="checkbox". (Its accessibilityState
+      // isn't mapped on web, so there is no aria-checked to go by.)
+      const chips = page.getByRole("checkbox");
+      const total = await chips.count();
+      if (!total) throw new Error(`No habit chips found on the ${s.name} habits step`);
+      const pick = Math.min(s.max === 1 ? 1 : 2, total);
       for (let c = 0; c < pick; c++) {
-        await page.locator('[aria-checked="false"]').first().click();
+        await chips.nth(c).click();
         await settle(page, 300);
       }
       counts.habits = pick;
