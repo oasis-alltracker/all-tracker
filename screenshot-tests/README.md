@@ -15,7 +15,8 @@ copied into a CI checkout or a throwaway copy at build time.
    a dead local port, and leaves the FatSecret keys out.
 2. `capture.mjs` serves that build on 127.0.0.1 and captures each screen with
    Playwright's Chromium at 390 x 844, 3x. Every request that isn't to that
-   local server is blocked. The clock, time zone and locale are fixed.
+   local server is blocked. The clock, time zone, locale and Math.random are
+   fixed, so the same code gives the same pixels on every run.
 3. `compare.mjs` compares each screen with its golden in `goldens/` and reports
    it as changed, new, removed or unchanged.
 
