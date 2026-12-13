@@ -4,8 +4,8 @@
 //
 // It serves the build itself on 127.0.0.1 and blocks every request that isn't
 // to that local server, so nothing can reach the live backend (or anywhere
-// else). The clock, time zone and locale are fixed so that the same code gives
-// the same pixels on every run.
+// else). The clock, time zone, locale and Math.random are fixed so that the
+// same code gives the same pixels on every run.
 import { chromium } from "playwright";
 import fs from "node:fs";
 import http from "node:http";
@@ -80,6 +80,17 @@ const context = await browser.newContext({
   reducedMotion: "reduce",
   timezoneId: "America/Denver",
   locale: "en-US",
+});
+// Some screens pick a random example (the intention step's placeholder, for
+// one). Seed Math.random so every run picks the same ones.
+await context.addInitScript(() => {
+  let seed = 20261213;
+  Math.random = () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 });
 await context.route("**/*", (route) => {
   const url = route.request().url();
