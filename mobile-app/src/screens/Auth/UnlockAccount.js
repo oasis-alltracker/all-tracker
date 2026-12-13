@@ -112,7 +112,10 @@ const UnlockAccount = (props) => {
     Keyboard.dismiss();
     if (password.length > 0) {
       const deviceID = await getUniqueId();
-      const { status, data } = await LoginAPI.loginDevice(deviceID, password);
+      // undefined when the request fails (e.g. offline): falls through to
+      // "Something went wrong" instead of leaving the spinner up.
+      const { status, data } =
+        (await LoginAPI.loginDevice(deviceID, password)) ?? {};
 
       if (status == 200 && data) {
         if (status == 200 && data?.accessToken && data?.refreshToken) {

@@ -19,6 +19,7 @@ import Toast from "react-native-toast-message";
 import { ThemeProvider } from "./src/contexts/ThemeProvider";
 import axios from "axios";
 import { fontAssets, palettes } from "./src/theme";
+import { toastConfig } from "./src/components/ui/OasisToast";
 import * as SplashScreen from "expo-splash-screen";
 
 // Hide the splash screen ourselves once fonts are ready (see the effect in
@@ -190,7 +191,12 @@ export default function App() {
               )}
             </PersistGate>
           </Provider>
-          <Toast position="top" topOffset={60} visibilityTime={2500} />
+          <Toast
+            config={toastConfig}
+            position="top"
+            topOffset={60}
+            visibilityTime={2500}
+          />
         </SafeAreaProvider>
       </ThemeProvider>
     </GestureHandlerRootView>
