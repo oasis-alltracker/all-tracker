@@ -17,7 +17,7 @@ export function tidyCode(value) {
   return value.replace(/\D/g, "").slice(0, CODE_LENGTH);
 }
 
-// Toasts, as { text1, text2 }. TODO(copy): drafts, not yet approved.
+// Pop-up notices, as { text1, text2 }. Wording approved 2026-12-13.
 export const messages = {
   invalidEmail: {
     text1: "Please enter a valid email address.",
