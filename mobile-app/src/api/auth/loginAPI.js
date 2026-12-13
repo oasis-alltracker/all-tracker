@@ -174,6 +174,30 @@ class LoginAPI {
     return { status, data };
   }
 
+  // Email sign-in. Each returns { status, data }, and never throws: offline,
+  // both are undefined.
+  static async requestCode(email) {
+    return LoginAPI.post("requestCode", { email });
+  }
+
+  static async loginCode(email, code) {
+    return LoginAPI.post("loginCode", { email, code });
+  }
+
+  static async deviceExists(deviceID) {
+    return LoginAPI.post("deviceExists", { deviceID });
+  }
+
+  static async post(route, body) {
+    try {
+      const response = await axios.post(API + route, body);
+      return { status: response.status, data: response.data };
+    } catch (error) {
+      console.log(error);
+      return { status: error.response?.status, data: error.response?.data };
+    }
+  }
+
   static async refreshToken(token) {
     const headers = {
       Authorization: `Bearer ${token}`,
