@@ -1,13 +1,13 @@
 # Screenshot tests
 
 Real screens of the Oasis mobile app, captured from the code on every pull
-request and compared with main. Nothing here changes the app: the harness is
+request and compared with the goldens committed in `goldens/`. Nothing here changes the app: the harness is
 copied into a CI checkout or a throwaway copy at build time.
 
 ## What runs on GitHub
 
 `.github/workflows/screenshots.yml` runs when a pull request touches
-`mobile-app/`, this folder or the workflow.
+`mobile-app/`, this folder or the workflow, and on main after a merge.
 
 1. `build-web.sh` builds the app for the web with `harness/` as its entry
    point. It adds Expo's web packages (react-dom, react-native-web,
@@ -16,43 +16,50 @@ copied into a CI checkout or a throwaway copy at build time.
 2. `capture.mjs` serves that build on 127.0.0.1 and captures each screen with
    Playwright's Chromium at 390 x 844, 3x. Every request that isn't to that
    local server is blocked. The clock, time zone and locale are fixed.
-3. `fetch-baseline.sh` downloads the newest screens saved from main.
-4. `compare.mjs` reports each screen as changed, new, removed or unchanged.
+3. `compare.mjs` compares each screen with its golden in `goldens/` and reports
+   it as changed, new, removed or unchanged.
 
-The result shows in the job summary and in one PR comment that updates on each
-push (a comment is only added once something differs from main). The run's
-`screenshots-pr-<number>` artifact holds `current/` (every screen) and
-`report/changed/` (before, after and differences side by side for each changed
-screen).
+If any screen differs, the check fails and the PR gets one comment (updated on
+each push) listing the screens. The run's `screenshots-pr-<number>` artifact
+holds `current/` (every screen) and `report/changed/` (golden, new and
+differences side by side for each changed screen).
 
-Changed screens never fail the check, because changes are often on purpose.
-A broken build or a capture step that can't find a button does fail it.
+## Updating the goldens
 
-When a pull request merges, the same workflow runs on main and saves the
-screens as the `screenshots-main` artifact that later pull requests compare
-with. It also runs every Monday so those screens never expire, and you can run
-it by hand from the Actions tab.
+When a screen changed on purpose, add the **update-screenshots** label to the
+PR. The workflow captures the screens from the PR's branch, commits them to
+`goldens/`, and takes the label off. The old and new images then show in the
+PR's Files changed view, so they're reviewed with the code.
+
+Goldens always come from GitHub's Linux machines. Screens rendered on a Mac
+differ slightly (fonts), so don't commit goldens made locally.
+
+Commits made by the workflow don't start new checks (a GitHub rule), so the
+checks run again on the PR's next push.
 
 ## Getting the screens
 
-    gh run download --name screenshots-pr-<number> --dir screens   # a PR's screens
-    gh run download --name screenshots-main --dir main-screens     # main's latest
+The goldens in `goldens/` are the screens as of each commit, so the newest
+screens of the app are always in main's `screenshot-tests/goldens/`. A run's
+full set and the side-by-side images are in its artifact:
+
+    gh run download --name screenshots-pr-<number> --dir screens
 
 ## Running it on your computer
 
 Needs Node 20 or newer and Yarn 1.
 
     screenshot-tests/run-local.sh                       # screens go in screenshot-tests/output/current
-    BASELINE=main-screens screenshot-tests/run-local.sh # also compare with main's screens
+    BASELINE=<folder> screenshot-tests/run-local.sh     # also compare with an earlier local run
     SEASONS=restoring screenshot-tests/run-local.sh     # just one season's onboarding
 
 It copies `mobile-app/` (uncommitted changes included, `.env` files left out)
 to a temporary folder and builds there, so your checkout isn't changed. The
 first run downloads Playwright's Chromium.
 
-Screens rendered on a Mac won't match the Linux screens from GitHub pixel for
-pixel (fonts render a little differently), so compare a local run with another
-local run, or with GitHub's own screens only by eye.
+Screens rendered on a Mac won't match the goldens pixel for pixel (fonts
+render a little differently), so compare a local run with another local run,
+or with the goldens only by eye.
 
 ## What it captures
 

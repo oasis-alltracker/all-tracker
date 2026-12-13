@@ -1,15 +1,15 @@
-// Compares a new set of screenshots with a baseline set and writes a report.
+// Compares a new set of screenshots with the goldens and writes a report.
 //
-//   node compare.mjs <baseline folder> <current folder> <report folder>
+//   node compare.mjs <goldens folder> <current folder> <report folder>
 //
 // For each screen it reports new, removed, changed or unchanged. Each changed
-// screen gets one image in <report>/changed/: before, after, and the
+// screen gets one image in <report>/changed/: golden, new, and the
 // differences in red, side by side. The report is report.md (for people) and
-// report.json (for scripts). It never fails the run because screens changed;
-// changes are often on purpose, so it only points them out.
+// report.json (for scripts). It exits 0 either way; the workflow decides
+// whether differences fail the check.
 //
 // MAX_DIFF_PIXELS (default 100) is how many pixels may differ before a screen
-// counts as changed. BASELINE_SHA, if set, names the main commit in the report.
+// counts as changed.
 import fs from "node:fs";
 import path from "node:path";
 import pixelmatch from "pixelmatch";
@@ -17,7 +17,7 @@ import { PNG } from "pngjs";
 
 const [baseDir, curDir, reportDir] = process.argv.slice(2).map((p) => p && path.resolve(p));
 if (!baseDir || !curDir || !reportDir) {
-  console.error("Usage: node compare.mjs <baseline folder> <current folder> <report folder>");
+  console.error("Usage: node compare.mjs <goldens folder> <current folder> <report folder>");
   process.exit(2);
 }
 const MAX_DIFF_PIXELS = Number(process.env.MAX_DIFF_PIXELS ?? 100);
@@ -33,7 +33,7 @@ fs.mkdirSync(path.join(reportDir, "changed"), { recursive: true });
 const base = new Set(pngs(baseDir));
 const cur = new Set(pngs(curDir));
 const hasBaseline = base.size > 0;
-const result = { baselineSha: process.env.BASELINE_SHA || null, changed: [], added: [], removed: [], unchanged: [] };
+const result = { changed: [], added: [], removed: [], unchanged: [] };
 
 // Pads an image onto a white canvas of the given size.
 const pad = (img, width, height) => {
@@ -73,7 +73,7 @@ for (const name of [...new Set([...base, ...cur])].sort()) {
     percent: Number(((100 * pixels) / (width * height)).toFixed(2)),
     sizeChanged,
   });
-  // Before | after | differences, side by side.
+  // Golden | new | differences, side by side.
   const sheet = new PNG({ width: width * 3 + GAP * 2, height });
   sheet.data.fill(255);
   PNG.bitblt(before, sheet, 0, 0, width, height, 0, 0);
@@ -86,17 +86,16 @@ for (const name of [...new Set([...base, ...cur])].sort()) {
 const lines = [];
 const total = cur.size;
 if (!hasBaseline) {
-  lines.push(`No screenshots from main to compare with yet, so all ${total} screens are new.`);
+  lines.push(`There are no goldens yet, so all ${total} screens are new.`);
 } else if (!result.changed.length && !result.added.length && !result.removed.length) {
-  lines.push(`All ${total} screens match main.`);
+  lines.push(`All ${total} screens match the goldens.`);
 } else {
   const parts = [];
   if (result.changed.length) parts.push(`${result.changed.length} changed`);
   if (result.added.length) parts.push(`${result.added.length} new`);
   if (result.removed.length) parts.push(`${result.removed.length} removed`);
-  lines.push(`Compared with main: ${parts.join(", ")}, ${result.unchanged.length} unchanged.`);
+  lines.push(`Compared with the goldens: ${parts.join(", ")}, ${result.unchanged.length} unchanged.`);
 }
-if (result.baselineSha) lines.push("", `Main screenshots are from commit ${result.baselineSha.slice(0, 7)}.`);
 if (hasBaseline && result.changed.length) {
   lines.push("", "| Changed screen | Pixels changed |", "| --- | --- |");
   for (const c of result.changed) {
@@ -106,7 +105,7 @@ if (hasBaseline && result.changed.length) {
 if (hasBaseline && result.added.length) lines.push("", `New screens: ${result.added.join(", ")}`);
 if (result.removed.length) lines.push("", `Removed screens: ${result.removed.join(", ")}`);
 if (result.changed.length) {
-  lines.push("", "Each changed screen is in the run's artifact under report/changed/, shown as before, after and differences.");
+  lines.push("", "Each changed screen is in the run's artifact under report/changed/, shown as golden, new and differences.");
 }
 fs.writeFileSync(path.join(reportDir, "report.md"), lines.join("\n") + "\n");
 fs.writeFileSync(path.join(reportDir, "report.json"), JSON.stringify(result, null, 2) + "\n");
