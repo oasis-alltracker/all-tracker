@@ -1,9 +1,11 @@
-import React from "react";
+import React, { useState } from "react";
 import { Text, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaView } from "react-native-safe-area-context";
 import navigationService from "../navigators/navigationService";
-import { isAccountCreated } from "../user/keychain";
+import Toast from "react-native-toast-message";
+import { getUniqueId } from "react-native-device-info";
+import LoginAPI from "../api/auth/loginAPI";
 import { makeStyles } from "../theme";
 import { OasisMark, Orbs, PrimaryButton } from "../components/ui";
 
@@ -12,12 +14,25 @@ import { OasisMark, Orbs, PrimaryButton } from "../components/ui";
 const Landing = () => {
   const styles = useStyles();
 
+  const [checking, setChecking] = useState(false);
+
+  // A phone with a device password goes to its password, as before. Everyone
+  // else signs in by email, Apple or Google. If the check fails, nothing moves:
+  // the email screen could make a second, empty account.
   const onPressGetStarted = async () => {
-    const accountCreated = await isAccountCreated();
-    if (accountCreated) {
+    setChecking(true);
+    const { data } = await LoginAPI.deviceExists(await getUniqueId());
+    setChecking(false);
+    if (data?.exists === true) {
       navigationService.navigate("unlockAccount");
+    } else if (data?.exists === false) {
+      navigationService.navigate("enterEmail");
     } else {
-      navigationService.navigate("createAccountLock");
+      Toast.show({
+        type: "info",
+        text1: "Something went wrong",
+        text2: "Please check your connection and try again.",
+      });
     }
   };
 
@@ -32,7 +47,11 @@ const Landing = () => {
             oasis
           </Text>
         </View>
-        <PrimaryButton title="Get Started" onPress={() => onPressGetStarted()} />
+        <PrimaryButton
+          title="Get Started"
+          onPress={() => onPressGetStarted()}
+          loading={checking}
+        />
       </SafeAreaView>
     </View>
   );
