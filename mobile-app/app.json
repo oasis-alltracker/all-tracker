@@ -2,7 +2,7 @@
   "expo": {
     "name": "Oasis",
     "slug": "oasistracker",
-    "version": "2.7.1",
+    "version": "2.7.2",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "scheme": "com.oasistracker",
