@@ -45,7 +45,7 @@ const PrivacyPolicy = () => {
       </LegalText>
       <LegalText>
         1.2 No AI - No AI reads your journal or anything else you enter in the
-        App. Your data is never sent to AI services, and it is never used to
+        App. Your data is never sent to AI services, and it is not used to
         train AI models.
       </LegalText>
       <LegalText>
