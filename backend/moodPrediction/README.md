@@ -1,3 +1,7 @@
+> **Research only. Not part of the Oasis app.**
+> This folder is a 2025 research project by Darian Hamel at the University of Manitoba (DREAMS). The code is kept here as a record of that work. It isn't deployed, nothing in the Oasis app or backend calls it, and no Oasis user's journal is ever sent to it or to any other AI.
+> The research ran on a made-up dataset of sample journal entries (not included here). Any Oasis data shared with the project was anonymized, and no journal entries were ever shared.
+
 # Code Manual nn_emotion
 
 Project: Discovering Relationships via Exploratory Analysis of Mood and Sleep using LLMs and Statistical Models (DREAMS (LLMs))

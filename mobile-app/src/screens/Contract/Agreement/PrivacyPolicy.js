@@ -36,29 +36,23 @@ const PrivacyPolicy = () => {
       </LegalText>
       <LegalText>
         1.1 Confidential Treatment of Your Data - All data you enter into the
-        App is treated as strictly confidential. We do not access, review, or
-        share your data under any circumstances, including for troubleshooting
-        or service-related issues. Even in the event of broken functionality
-        or system errors where access to user data could assist in resolving
-        the issue, we will not access your personal entries.
+        App is treated as strictly confidential. We do not access or review
+        your data under any circumstances, including for troubleshooting or
+        service-related issues, and we never share it except as described in
+        section 4. Even in the event of broken functionality or system errors
+        where access to user data could assist in resolving the issue, we will
+        not access your personal entries.
       </LegalText>
       <LegalText>
-        1.2 Privacy in Service Improvements - Your data may be used to enhance
-        your experience within the App, but it will never be linked to you in
-        any way when utilized for analytics or AI-driven improvements. Any
-        data used for these purposes will be anonymized and processed in
-        aggregate to ensure individual privacy. We are committed to
-        maintaining strict safeguards that prevent personal data from being
-        tied to any improvements or third-party systems.
+        1.2 No AI - No AI reads your journal or anything else you enter in the
+        App. Your data is never sent to AI services, and it is not used to
+        train AI models.
       </LegalText>
       <LegalText>
-        1.3 Third-Party Services and Data Protection - We may use third-party
-        services to improve the App, such as analytics or AI-driven
-        enhancements. However: (a)Your personal data is never shared with
-        third-party services. (b)Any data used to improve our services remains
-        fully anonymized and unlinked to your account. (c)Third-party services
-        we utilize do not have access to the data used for algorithm training,
-        ensuring your personal information remains private.
+        1.3 Third Parties - We never sell your data, and we never share it for
+        advertising. The only third parties that handle your data are the
+        service providers described in section 4, and only to run the App for
+        you.
       </LegalText>
       <LegalText>
         1.4 Government Requests & Backdoors - We do not build backdoors or
@@ -132,26 +126,26 @@ const PrivacyPolicy = () => {
         4. INFORMATION SHARING AND DISCLOSURE
       </LegalHeading>
       <LegalText>
-        Service Providers, Business Partners and Others. We may use certain
-        trusted third-party companies and individuals to help us provide,
-        analyze, and improve the Service. These third parties may have access
-        to specific pieces of your personal information (such as height,
-        weight, gender, etc.) only for purposes of performing these tasks on
-        our behalf and under the obligations outlined in section 1, and in a
-        manner that will not be linked personally to you.
+        Service Providers. We use a small number of trusted companies to run
+        the Service for us, such as cloud hosting and payment processing. They
+        store or process your data only to provide the Service to you, and
+        they may not use it for anything else. We do not share your personal
+        information with anyone else.
       </LegalText>
 
       <LegalText>
-        Below is a list of third-party applications we use in our App:
+        Below are the food databases we use in our App:
       </LegalText>
       <LegalText>
-        Edamam - Food and Grocery Database API
+        FatSecret - Platform API
       </LegalText>
       <LegalText>
-        Food and Grocery Database API is a database that helps us provide you
-        with nutritional information for the foods you eat. Your data is
-        collected and protected by this third party according to their privacy
-        policy.
+        FatSecret is a food database that helps us provide you with
+        nutritional information for the foods you eat. When you search for a
+        food or scan a barcode, the App sends only your search words or the
+        barcode to FatSecret, never your name, your email or anything else
+        that identifies you. If FatSecret does not recognize a barcode, the App
+        checks Open Food Facts, a public food database, in the same way.
       </LegalText>
 
       <LegalHeading>
