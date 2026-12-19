@@ -8,10 +8,11 @@ const PrivacyPolicy = () => {
   return (
     <LegalPage title="Privacy Policy">
       <LegalText>
-        "We" (publishers of who whom you downloaded this application from)
-        take your privacy seriously. We have created this Privacy Policy to
-        explain our policies and procedures for collecting, using, and
-        disclosing your information.{" "}
+        "We" means the publisher of the copy of this application you
+        downloaded. Oasis is open source: its code is public, so others may
+        publish their own versions of it. We take your privacy seriously. We
+        have created this Privacy Policy to explain our policies and
+        procedures for collecting, using, and disclosing your information.
       </LegalText>
       <LegalText>
         We provide information about our app on our website (“Site”) Users can
@@ -78,27 +79,28 @@ const PrivacyPolicy = () => {
         Services:
       </LegalText>
       <LegalText>
-        Information you provide. When you register an account, contact us with
-        inquiries, or otherwise communicate with us (including through social
-        media), we collect some personal information such as your name and
-        contact information such as your e-mail address. You may also ask us
-        to import your contacts by giving us access to your third party
-        services (for example, your Google account, or Facebook), access your
-        location using global positioning technology, and to use your social
-        networking information if you give us access to your account on social
-        network connection services and contacts. If provided, you will be
-        able to turn off these features through your App, or settings menu on
-        your device.{" "}
+        Information you provide. When you create an account, we collect your
+        e-mail address. If you sign in with Apple or Google, we keep only your
+        e-mail address from your Apple or Google account. When you contact us
+        with inquiries, or otherwise communicate with us (including through
+        social media), we collect the information you send us. If you join our
+        e-mail list on the Site, we store your e-mail address to send you news
+        about Oasis.
       </LegalText>
       <LegalText>
         Additionally, we store personal (private) data that you input when you
         use the App. The personal data saved may vary based on what you choose
-        to input, but it will generally include your year of birth, height,
-        weight, age, gender, mood, sleep patterns, dream journal entries,
-        habits, to-dos, workouts, dietary choices, and other information you
+        to input. It may include your name, your season and intention, journal
+        entries (including dream journal entries), habits, tasks, meals and
+        how they made you feel, movement and workouts, and, if you set
+        nutrition goals, your year of birth, height, weight and activity
+        level. If you used earlier versions of the App, it may also include
+        mood and sleep entries. It may also include other information you
         regard relevant to your self improvement journey. Information you
         provide may also include payment and transaction information when you
         make purchases through the Services, such as transaction history.
+        Payments are handled by Apple or Google, and we never receive your
+        card details.
       </LegalText>
       <LegalText>
         Cookies. We do not utilize cookies. When you login, we will store a
