@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oasis — A calm practice for every season of your life</title>
+<meta name="description" content="Oasis is a guided self-improvement practice for habits, journaling, nutrition and movement. It changes with the season of life you're in. No streak shaming, no ads, and no AI reads your journal.">
+<meta name="theme-color" content="#faf8f4">
+<meta property="og:title" content="Oasis — A calm practice for every season of your life">
+<meta property="og:description" content="Habits, journal, meals and movement in one calm place. No streak shaming, no ads, and no AI reads your journal.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.oasis-lifestyle.com/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-14 -14 64 64' fill='none'%3E%3Crect x='-14' y='-14' width='64' height='64' rx='16' fill='%23fff'/%3E%3Ccircle cx='18' cy='18' r='21' stroke='%23c8b8e8' stroke-width='2'/%3E%3Cpath d='M18 28C18 28 10 22 10 16C10 12 13.5 9 18 9C22.5 9 26 12 26 16C26 22 18 28 18 28Z' fill='%23d8c8f0' stroke='%239c86cc' stroke-width='1.5'/%3E%3Cpath d='M18 28V33' stroke='%239c86cc' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  /* The app's two fonts, hosted here so no request goes to Google. Licences are in fonts/. */
+  @font-face { font-family: 'Cormorant Garamond'; font-style: normal; font-weight: 300 700; font-display: swap; src: url('fonts/cormorant-garamond.woff2') format('woff2'); }
+  @font-face { font-family: 'Cormorant Garamond'; font-style: italic; font-weight: 300 700; font-display: swap; src: url('fonts/cormorant-garamond-italic.woff2') format('woff2'); }
+  @font-face { font-family: 'DM Sans'; font-style: normal; font-weight: 100 1000; font-display: swap; src: url('fonts/dm-sans.woff2') format('woff2'); }
+</style>
+<!--
+  Oasis website. Upload index.html, our-story.html, privacy.html, aidan.jpg and fonts/ together.
+  To finish before publishing:
+  1. Deploy the backend to production, so FORM_ENDPOINT below (POST v1/waitlist) exists.
+  The phones are drawn in HTML from the app's theme (mobile-app/src/theme). Sizes use --u:
+  1 unit = 1pt on the app's 375pt-wide screen, so every phone scales with its own width.
+-->
+<style>
+  :root {
+    --cream: #faf8f4; --warm: #f5f0e8; --border: #ece7de; --text: #2a2825;
+    --muted: #665f59; --soft: #4f4a45; --green-bg: #e4f5ec; --green: #2f6e48;
+    --green-border: #b8e8c4; --lavender: #ede8f8;
+    --serif: 'Cormorant Garamond', Georgia, serif;
+    --sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--cream); color: var(--text); font-family: var(--sans); font-size: 17px; line-height: 1.6; }
+  a { color: var(--text); }
+  a:hover { color: #000; }
+  :focus-visible { outline: 2px solid var(--text); outline-offset: 3px; border-radius: 4px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--text); color: #fff; padding: 8px 14px; border-radius: 8px; z-index: 10; }
+  .skip:focus { left: 8px; }
+  h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: 1.1; margin: 0; text-wrap: balance; }
+  h1 { font-size: clamp(44px, 7vw, 76px); }
+  h2 { font-size: clamp(34px, 5vw, 52px); }
+  h3 { font-size: 27px; }
+  p { margin: 0; }
+  .eyebrow { font-size: 12px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--muted); }
+  .lead { font-size: clamp(18px, 2.2vw, 21px); color: var(--soft); max-width: 620px; text-wrap: pretty; }
+  section { padding: 88px 0; }
+  .alt { background: var(--warm); }
+
+  /* Banner and header */
+  .banner { background: var(--text); color: #fff; font-size: 14px; text-align: center; padding: 10px 16px; }
+  .banner a { color: #fff; }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 22px; padding-bottom: 22px; flex-wrap: wrap; }
+  .wordmark { display: inline-flex; align-items: center; gap: 14px; font-family: var(--serif); font-size: 34px; font-weight: 300; line-height: 1; text-decoration: none; letter-spacing: .136em; }
+  .mark { width: 42px; height: 42px; border-radius: 13px; background: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 16px rgba(0,0,0,.07); }
+  .mark svg { width: 24px; height: 24px; }
+  nav ul { list-style: none; display: flex; gap: 24px; margin: 0; padding: 0; flex-wrap: wrap; }
+  nav a { text-decoration: none; font-size: 15px; color: var(--soft); }
+  nav a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 4px; }
+
+  /* Buttons */
+  .actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 24px; border-radius: 26px; background: var(--text); color: #fff; text-decoration: none; font-weight: 500; font-size: 16px; border: 1px solid var(--text); cursor: pointer; font-family: var(--sans); }
+  .btn:hover { background: #000; color: #fff; }
+  .btn.outline { background: transparent; color: var(--text); }
+  .btn.outline:hover { background: var(--text); color: #fff; }
+  .btn svg { flex-shrink: 0; }
+
+  /* Hero */
+  .hero .wrap { display: flex; gap: 56px; align-items: center; flex-wrap: wrap; padding-top: 32px; padding-bottom: 88px; }
+  .hero-copy { flex: 1 1 420px; display: flex; flex-direction: column; gap: 24px; }
+  .hero-visual { flex: 1 1 340px; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  .note { font-size: 14px; color: var(--muted); }
+
+  /* Phones. 1u = 1pt in the app. */
+  .phone { container-type: inline-size; width: 330px; max-width: 100%; border-radius: 46px; background: var(--cream); overflow: hidden; box-shadow: 0 0 0 1px rgba(42,40,37,.07), 0 36px 72px rgba(42,40,37,.18), 0 8px 22px rgba(42,40,37,.08); }
+  .screen { --u: calc(100cqw / 375); padding: calc(34 * var(--u)) calc(20 * var(--u)) calc(26 * var(--u)); display: flex; flex-direction: column; text-align: left; font-size: calc(15 * var(--u)); line-height: 1.35; color: var(--text); }
+  .screen p { color: inherit; }
+  .phone .serif { font-family: var(--serif); }
+  .phone .it { font-family: var(--serif); font-style: italic; font-weight: 300; }
+  .greet { display: flex; justify-content: space-between; align-items: flex-start; gap: calc(10 * var(--u)); }
+  .greet-left { display: flex; gap: calc(12 * var(--u)); min-width: 0; }
+  .avatar { width: calc(42 * var(--u)); height: calc(42 * var(--u)); border-radius: 50%; background: var(--lavender); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: calc(19 * var(--u)); margin-top: calc(3 * var(--u)); }
+  .greet-text { display: flex; flex-direction: column; gap: calc(5 * var(--u)); min-width: 0; }
+  .hello { font-family: var(--serif); font-size: calc(24 * var(--u)); line-height: 1.1; }
+  .hello-line { font-family: var(--serif); font-style: italic; font-weight: 300; font-size: calc(16 * var(--u)); color: var(--muted) !important; }
+  .badge { align-self: flex-start; background: #fff; border: 1px solid var(--border); border-radius: 99px; padding: calc(3 * var(--u)) calc(9 * var(--u)); font-size: calc(12 * var(--u)); font-weight: 300; white-space: nowrap; }
+  .menu-dot { width: calc(38 * var(--u)); height: calc(38 * var(--u)); border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.06); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(4 * var(--u)); flex-shrink: 0; }
+  .menu-dot span { width: calc(15 * var(--u)); height: 1.5px; border-radius: 1px; background: var(--text); }
+  .greet-divider { height: 1px; background: var(--border); margin: calc(16 * var(--u)) calc(4 * var(--u)) calc(14 * var(--u)); }
+  .cards { display: flex; flex-direction: column; gap: calc(11 * var(--u)); }
+  .mcard { border-radius: calc(22 * var(--u)); padding: calc(16 * var(--u)) calc(18 * var(--u)); box-shadow: 0 2px 14px rgba(0,0,0,.04); }
+  .g-practice { background: linear-gradient(135deg, #f0ecff, #e8f0ff); }
+  .g-building { background: linear-gradient(135deg, #f0ecff, #e8f0ff); }
+  .g-leveling { background: linear-gradient(135deg, #fff4ed, #fff0e8); }
+  .g-flowing { background: linear-gradient(135deg, #edf4fb, #e8f4ff); }
+  .g-understanding { background: linear-gradient(135deg, #f5f0fa, #ede8f8); }
+  .g-restoring { background: linear-gradient(135deg, #f0f0f8, #ede8f8); }
+  .g-nutrition { background: linear-gradient(135deg, #edfff4, #e8f8ff); }
+  .g-fitness { background: linear-gradient(135deg, #fff0f8, #f8f0ff); }
+  .g-journal { background: linear-gradient(135deg, #fff8f0, #fff0f4); }
+  .g-done { background: linear-gradient(135deg, #f4faf4, #f0f8f0); }
+  .m-icon { font-size: calc(16 * var(--u)); line-height: 1; margin-bottom: calc(6 * var(--u)); }
+  .m-title { font-size: calc(15 * var(--u)); font-weight: 500; }
+  .m-sub { font-size: calc(13 * var(--u)); font-weight: 300; color: var(--muted) !important; }
+  .m-label { font-size: calc(11 * var(--u)); font-weight: 500; letter-spacing: .13em; text-transform: uppercase; color: var(--muted); margin: calc(12 * var(--u)) 0 calc(7 * var(--u)); }
+  .pills { display: flex; gap: calc(8 * var(--u)) calc(5 * var(--u)); flex-wrap: wrap; }
+  .pill { position: relative; display: inline-flex; align-items: center; gap: calc(4 * var(--u)); background: #fff; border: 1px solid var(--border); border-radius: 99px; padding: calc(4 * var(--u)) calc(9 * var(--u)); font-size: calc(12 * var(--u)); font-weight: 300; white-space: nowrap; }
+  .pill.done { background: var(--green-bg); border-color: var(--green-border); }
+  .pill.counted { padding-right: calc(14 * var(--u)); }
+  .pill .dot { width: calc(5 * var(--u)); height: calc(5 * var(--u)); border-radius: 50%; background: #c8c4be; }
+  .pill.done .dot { background: var(--green); }
+  .pill .count { position: absolute; top: calc(-11 * var(--u)); right: calc(-6 * var(--u)); background: #fff; color: var(--muted); border: 1px solid var(--border); border-radius: 99px; padding: 0 calc(4 * var(--u)); font-size: calc(11 * var(--u)); font-weight: 500; line-height: 1.35; }
+  .m-divider { height: 1px; background: rgba(0,0,0,.06); margin-top: calc(11 * var(--u)); }
+  .tasks { display: flex; flex-direction: column; gap: calc(5 * var(--u)); }
+  .task { display: flex; align-items: center; gap: calc(8 * var(--u)); background: #fff; border-radius: calc(10 * var(--u)); padding: calc(7 * var(--u)) calc(10 * var(--u)); font-size: calc(13 * var(--u)); font-weight: 300; }
+  .box { width: calc(14 * var(--u)); height: calc(14 * var(--u)); border-radius: calc(4 * var(--u)); border: 1.5px solid var(--border); flex-shrink: 0; background: #fff; }
+  .task .t { flex: 1; }
+  .task .d { font-size: calc(11 * var(--u)); color: var(--muted); }
+  .mrow { display: flex; gap: calc(11 * var(--u)); }
+  .mrow .mcard { flex: 1; min-width: 0; }
+  .m-copy { font-size: calc(13 * var(--u)); font-weight: 300; color: var(--muted) !important; margin-top: calc(3 * var(--u)); }
+  .m-prompt { font-family: var(--serif); font-style: italic; font-size: calc(16 * var(--u)); color: var(--muted) !important; margin-top: calc(8 * var(--u)); }
+  .m-done { display: flex; align-items: center; gap: calc(8 * var(--u)); margin-top: calc(9 * var(--u)); }
+  .m-check { width: calc(18 * var(--u)); height: calc(18 * var(--u)); border-radius: 50%; background: var(--green-bg); border: 1px solid var(--green-border); color: var(--green); font-size: calc(10 * var(--u)); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .m-done span:last-child { font-family: var(--serif); font-style: italic; font-size: calc(14 * var(--u)); color: var(--muted); }
+  .demo .screen { min-height: calc(724 * var(--u)); }
+
+  /* Inner screens */
+  .p-bar { height: calc(3 * var(--u)); border-radius: 2px; background: var(--border); overflow: hidden; margin-bottom: calc(24 * var(--u)); }
+  .p-bar i { display: block; height: 100%; background: var(--text); }
+  .p-q { font-family: var(--serif); font-size: calc(28 * var(--u)); line-height: 1.22; margin-bottom: calc(18 * var(--u)) !important; }
+  .p-label { font-size: calc(12 * var(--u)); font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: calc(8 * var(--u)); }
+  .p-small { font-size: calc(14 * var(--u)); font-weight: 300; color: var(--muted) !important; }
+  .p-choice { display: flex; align-items: center; gap: calc(14 * var(--u)); background: #fff; border: 1.5px solid transparent; border-radius: calc(20 * var(--u)); padding: calc(11 * var(--u)) calc(16 * var(--u)); margin-bottom: calc(8 * var(--u)); box-shadow: 0 2px 10px rgba(0,0,0,.04); }
+  .p-choice.on { background: var(--warm); border-color: var(--text); }
+  .p-choice .e { font-size: calc(26 * var(--u)); line-height: 1; }
+  .p-choice b { display: block; font-weight: 500; font-size: calc(16 * var(--u)); }
+  .p-choice div { flex: 1; font-size: calc(13.5 * var(--u)); font-weight: 300; color: var(--muted); }
+  .p-choice b { color: var(--text); }
+  .p-radio { width: calc(20 * var(--u)); height: calc(20 * var(--u)); border-radius: 50%; border: 1px solid var(--border); flex-shrink: 0; }
+  .on .p-radio { border: calc(7 * var(--u)) solid var(--text); background: #fff; }
+  .p-btn { margin-top: auto; background: var(--text); color: #fff; text-align: center; border-radius: calc(16 * var(--u)); padding: calc(14 * var(--u)); font-size: calc(16 * var(--u)); font-weight: 500; }
+  .p-wrote { background: var(--warm); border-radius: calc(16 * var(--u)); padding: calc(14 * var(--u)) calc(16 * var(--u)); margin-bottom: calc(18 * var(--u)); }
+  .p-wrote .it { font-size: calc(18 * var(--u)); }
+  .p-field { background: #fff; border: 1.5px solid var(--text); border-radius: calc(14 * var(--u)); padding: calc(13 * var(--u)) calc(16 * var(--u)); font-size: calc(16 * var(--u)); font-weight: 300; margin: calc(14 * var(--u)) 0 calc(20 * var(--u)); }
+  .p-area { background: #fff; border: 1px solid var(--border); border-radius: calc(16 * var(--u)); padding: calc(14 * var(--u)) calc(16 * var(--u)); min-height: calc(150 * var(--u)); margin-bottom: calc(18 * var(--u)); font-weight: 300; line-height: 1.55; }
+  .p-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: calc(20 * var(--u)); font-family: var(--serif); font-size: calc(22 * var(--u)); letter-spacing: .04em; }
+  .p-nav span { width: calc(32 * var(--u)); color: var(--muted); font-family: var(--sans); font-weight: 300; }
+  .p-nav .plus { height: calc(32 * var(--u)); border-radius: 50%; background: var(--text); color: #fff; display: flex; align-items: center; justify-content: center; font-size: calc(19 * var(--u)); }
+  .p-row { display: flex; align-items: center; gap: calc(12 * var(--u)); padding: calc(11 * var(--u)) 0; border-bottom: 1px solid var(--border); }
+  .p-row .grow { flex: 1; }
+  .p-row small { display: block; font-size: calc(12 * var(--u)); font-weight: 300; color: var(--muted); }
+  .p-row .d { font-size: calc(13 * var(--u)); font-weight: 300; color: var(--muted); }
+  .p-tile { width: calc(38 * var(--u)); height: calc(38 * var(--u)); border-radius: calc(12 * var(--u)); border: 1px solid var(--border); background: #fff; display: flex; align-items: center; justify-content: center; font-size: calc(19 * var(--u)); }
+  .done .p-tile { background: var(--green-bg); border-color: var(--green-border); }
+  .p-tog { width: calc(26 * var(--u)); height: calc(26 * var(--u)); border-radius: 50%; border: 1.5px solid var(--border); background: #fff; color: var(--green); display: flex; align-items: center; justify-content: center; font-size: calc(13 * var(--u)); }
+  .done .p-tog { background: var(--green-bg); border-color: var(--green-border); }
+  .p-grid { display: grid; grid-template-columns: 1fr 1fr; gap: calc(11 * var(--u)); }
+  .p-grid .mcard { padding: calc(14 * var(--u)); border-radius: calc(16 * var(--u)); }
+  .p-sheet { font-family: var(--serif); font-weight: 300; font-size: calc(24 * var(--u)); margin-bottom: calc(14 * var(--u)) !important; }
+  .p-handle { width: calc(36 * var(--u)); height: calc(4 * var(--u)); border-radius: 4px; background: var(--border); margin: calc(-16 * var(--u)) auto calc(18 * var(--u)); }
+  .feel { display: flex; flex-wrap: wrap; gap: calc(6 * var(--u)); margin-bottom: calc(18 * var(--u)); }
+  .feel span { background: #fff; border: 1px solid var(--border); border-radius: 99px; padding: calc(5 * var(--u)) calc(12 * var(--u)); font-size: calc(13 * var(--u)); font-weight: 300; }
+  .feel .on { background: var(--lavender); border-color: #c8bef0; font-weight: 400; }
+.persona { font-size: 14px; color: var(--muted); text-align: center; max-width: 330px; min-height: 44px; }
+  .season-switch { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+  .season-switch button { font-family: var(--sans); font-size: 13px; border: 1px solid #c9c2b8; background: #fff; color: var(--soft); border-radius: 18px; padding: 8px 14px; min-height: 40px; cursor: pointer; }
+  .season-switch button[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: #fff; }
+
+  /* Promise strip */
+  .promises { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin-top: 40px; }
+  .promise { background: #fff; border: 1px solid var(--border); border-radius: 22px; padding: 26px; display: flex; flex-direction: column; gap: 10px; }
+  .promise p { color: var(--soft); }
+
+  /* Seasons */
+  .seasons { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-top: 40px; }
+  .season { background: #fff; border: 1px solid var(--border); border-radius: 22px; padding: 24px; display: flex; flex-direction: column; gap: 8px; }
+  .season h3 { font-size: 25px; }
+  .season .feel { font-size: 15px; color: var(--muted); }
+  .season .prompt { font-family: var(--serif); font-style: italic; font-size: 19px; line-height: 1.3; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); }
+
+  /* How it works */
+  .steps { list-style: none; padding: 0; margin: 40px 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 22px; counter-reset: step; }
+  .steps li { counter-increment: step; display: flex; flex-direction: column; gap: 8px; }
+  .steps li::before { content: counter(step); font-family: var(--serif); font-size: 44px; line-height: 1; color: var(--muted); }
+  .steps > li > p { color: var(--soft); }
+  .steps .phone { width: 270px; border-radius: 34px; margin-top: auto; box-shadow: 0 0 0 1px rgba(42,40,37,.07), 0 16px 36px rgba(42,40,37,.10); }
+  .steps .phone::before { content: ''; display: block; }
+  .steps .screen { height: calc(740 * var(--u)); }
+  .steps > li > p { margin-bottom: 20px; }
+
+  /* Features */
+  .features { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 40px; }
+  .feature { border-radius: 28px; padding: 32px 28px 0 32px; display: flex; gap: 24px; justify-content: space-between; overflow: hidden; height: 440px; box-shadow: 0 2px 14px rgba(42,40,37,.04); }
+  .f-text { flex: 1 1 170px; display: flex; flex-direction: column; gap: 10px; }
+  .feature .phone { flex: 0 0 258px; border-radius: 32px 32px 0 0; box-shadow: 0 0 0 1px rgba(42,40,37,.06), 0 16px 40px rgba(42,40,37,.12); }
+  .f-icon { font-size: 20px; line-height: 1; }
+  .preview { font-size: 13px; color: var(--muted); text-align: center; }
+  .s-emoji { font-size: 24px; line-height: 1; }
+  .f-text p { color: var(--soft); }
+
+  /* Privacy */
+  .privacy .wrap { display: flex; gap: 48px; flex-wrap: wrap; align-items: flex-start; }
+  .privacy-copy { flex: 1 1 380px; display: flex; flex-direction: column; gap: 20px; }
+  .checks { flex: 1 1 320px; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+  .checks li { display: flex; gap: 12px; align-items: flex-start; background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 16px 18px; }
+  .checks svg { flex-shrink: 0; margin-top: 3px; }
+
+  /* Pricing */
+  .price-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-top: 40px; }
+  .price { background: #fff; border: 1px solid var(--border); border-radius: 22px; padding: 28px; display: flex; flex-direction: column; gap: 14px; }
+  .price ul { margin: 0; padding-left: 20px; color: var(--soft); }
+  .price .tag { align-self: flex-start; font-size: 13px; border-radius: 14px; padding: 4px 12px; background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); font-weight: 500; }
+  .price .tag.soon { background: var(--lavender); color: var(--text); border-color: var(--lavender); }
+
+  /* Signup */
+  .signup { text-align: center; }
+  .signup .wrap { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+  .signup form { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; width: 100%; max-width: 520px; margin-top: 8px; }
+  .signup label { position: absolute; left: -999px; }
+  .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .signup input { flex: 1 1 260px; min-height: 52px; border-radius: 26px; border: 1px solid #c9c2b8; padding: 0 20px; font: 16px var(--sans); background: #fff; color: var(--text); }
+  .signup input:focus { border-color: var(--text); outline: none; box-shadow: 0 0 0 2px var(--text); }
+  .form-msg { min-height: 24px; font-size: 15px; color: var(--green); }
+
+  .current { margin-top: 36px; padding-top: 36px; border-top: 1px solid var(--border); width: 100%; max-width: 520px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .current .actions { justify-content: center; }
+
+  footer { border-top: 1px solid var(--border); padding: 36px 0 48px; font-size: 15px; color: var(--muted); }
+  footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  footer ul { list-style: none; display: flex; gap: 20px; margin: 0; padding: 0; flex-wrap: wrap; }
+  footer a { color: var(--soft); }
+
+  @media (max-width: 640px) {
+    section { padding: 64px 0; }
+    nav ul { gap: 4px 16px; }
+    .hero .wrap { padding-bottom: 64px; gap: 40px; }
+    .steps .phone { align-self: center; margin-top: 4px; }
+  }
+  @media (max-width: 1040px) { .features { grid-template-columns: 1fr; } .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) {
+    .steps { grid-template-columns: 1fr; }
+    .feature { flex-direction: column; height: auto; padding: 28px 24px 0; }
+    .f-text { flex: none; }
+    .feature .phone { flex: none; align-self: center; width: 270px; height: 360px; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="banner">The new Oasis arrives in early 2027. <a href="#list">Join the list</a> to hear first.</div>
+
+<header>
+  <div class="wrap">
+    <a class="wordmark" href="#top" aria-label="Oasis home"><span class="mark" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="16" stroke="#e8ddf5" stroke-width="1.5"/><path d="M18 28C18 28 10 22 10 16C10 12 13.5 9 18 9C22.5 9 26 12 26 16C26 22 18 28 18 28Z" fill="#e8ddf5" stroke="#c8b8e8"/><path d="M18 28C18 28 13 21 13 16C13 13.2 15.2 11 18 11" fill="#d8c8f0"/><path d="M18 28V32" stroke="#c8b8e8" stroke-width="1.5" stroke-linecap="round"/></svg></span>oasis</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="#seasons">Seasons</a></li>
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#privacy">Privacy</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="our-story.html">Our story</a></li>
+        <li><a href="#list">Join the list</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top" style="padding: 0">
+    <div class="wrap">
+      <div class="hero-copy">
+        <p class="eyebrow">A guided self-improvement practice</p>
+        <h1>One calm place for your whole day.</h1>
+        <p class="lead">Oasis brings your habits, tasks, journal, meals and movement together in one practice that changes with the season of life you're in. No streak shaming. No ads. No AI reading your journal.</p>
+        <div class="actions"><a class="btn" href="#list">Join the list</a></div>
+        <p class="note">Free to use. The whole daily practice stays free.</p>
+      </div>
+
+      <div class="hero-visual">
+        <div class="phone demo" role="img" id="demo-phone" aria-label="The Oasis home screen in Building season: a greeting with Maya's intention, today's habits and tasks, nutrition and fitness cards, and a journal prompt">
+          <div class="screen" aria-hidden="true">
+            <div class="greet">
+              <div class="greet-left">
+                <span class="avatar">🌿</span>
+                <div class="greet-text">
+                  <p class="hello" id="demo-hello">Good morning, Maya</p>
+                  <p class="hello-line" id="demo-line">Steadier mornings</p>
+                  <span class="badge" id="demo-badge">🪴 Building</span>
+                </div>
+              </div>
+              <span class="menu-dot"><span></span><span></span><span></span></span>
+            </div>
+            <div class="greet-divider"></div>
+            <div class="cards">
+              <div class="mcard g-building" id="demo-dp-card">
+                <div class="m-icon">✦</div>
+                <div class="m-title" id="demo-dp">My Foundations</div>
+                <div class="m-sub" id="demo-dp-sub">1 of 3 habits · 2 tasks remaining</div>
+                <div class="m-label">Habits</div>
+                <div class="pills" id="demo-habits">
+                  <span class="pill counted"><span class="dot"></span>Drink water<span class="count">6/8</span></span>
+                  <span class="pill done"><span class="dot"></span>Read</span>
+                  <span class="pill"><span class="dot"></span>Wind down for bed</span>
+                </div>
+                <div id="demo-tasks-wrap">
+                  <div class="m-divider"></div>
+                  <div class="m-label">Tasks</div>
+                  <div class="tasks" id="demo-tasks">
+                    <div class="task"><span class="box"></span><span class="t">Unpack the kitchen</span><span class="d">Today</span></div>
+                    <div class="task"><span class="box"></span><span class="t">Find a gym</span><span class="d">Friday</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="mrow">
+                <div class="mcard g-nutrition" id="demo-nut-card"><div class="m-icon">🌿</div><div class="m-title">Nutrition</div><div id="demo-nut"><p class="m-copy">Nourish what you're building.</p></div></div>
+                <div class="mcard g-fitness" id="demo-fit-card"><div class="m-icon">◈</div><div class="m-title">Fitness</div><div id="demo-fit"><p class="m-copy">Your movement, your way.</p></div></div>
+              </div>
+              <div class="mcard g-journal" id="demo-jr-card">
+                <div class="m-icon">◎</div>
+                <div class="m-title">Journal</div>
+                <div id="demo-jr"><p class="m-prompt">Who are you building toward?</p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="season-switch" role="group" aria-label="See Oasis in each season">
+          <button type="button" data-season="building" aria-pressed="true">🪴 Building</button>
+          <button type="button" data-season="leveling" aria-pressed="false">🔥 Leveling Up</button>
+          <button type="button" data-season="flowing" aria-pressed="false">🌊 Flowing</button>
+          <button type="button" data-season="understanding" aria-pressed="false">🔍 Understanding</button>
+          <button type="button" data-season="restoring" aria-pressed="false">🌙 Restoring</button>
+        </div>
+        <p class="persona" id="demo-persona" aria-live="polite">Maya just moved cities for a new job. Her days don't have a shape yet.</p>
+        <p class="preview">A preview of the new Oasis. Final screens may differ.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" aria-labelledby="different">
+    <div class="wrap">
+      <p class="eyebrow">Not just a tracker. Not just a journal.</p>
+      <h2 id="different" style="margin-top: 10px">Built for people at a turning point.</h2>
+      <div class="promises">
+        <div class="promise">
+          <h3>Habits without the guilt</h3>
+          <p>No streak shaming and no red marks. In the evening, Oasis names what you did, never what you missed.</p>
+        </div>
+        <div class="promise">
+          <h3>Your journal stays yours</h3>
+          <p>Write freely, with prompts that change with your season. No AI reads what you write.</p>
+        </div>
+        <div class="promise">
+          <h3>Come back anytime</h3>
+          <p>Time away is welcome here. When you return, Oasis asks where you are now, not where you left off.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="seasons" aria-labelledby="seasons-h">
+    <div class="wrap">
+      <p class="eyebrow">Seasons</p>
+      <h2 id="seasons-h" style="margin-top: 10px">Choose the season you're in.</h2>
+      <p class="lead" style="margin-top: 16px">People grow in phases. Pick the one that fits, and the whole app follows: its greetings, prompts, suggestions and encouragement. Change it whenever life does.</p>
+      <div class="seasons">
+        <div class="season"><span class="s-emoji" aria-hidden="true">🪴</span><h3>Building</h3><p class="feel">Establishing new foundations</p><p class="prompt">Who are you building toward?</p></div>
+        <div class="season"><span class="s-emoji" aria-hidden="true">🔥</span><h3>Leveling Up</h3><p class="feel">Already in motion, ready to push further</p><p class="prompt">What would leveling up actually look like for you?</p></div>
+        <div class="season"><span class="s-emoji" aria-hidden="true">🌊</span><h3>Flowing</h3><p class="feel">Maintaining what works, without pressure</p><p class="prompt">What does feeling in flow mean to you right now?</p></div>
+        <div class="season"><span class="s-emoji" aria-hidden="true">🔍</span><h3>Understanding</h3><p class="feel">Going inward, seeking clarity</p><p class="prompt">What pattern in your life is asking for your attention?</p></div>
+        <div class="season"><span class="s-emoji" aria-hidden="true">🌙</span><h3>Restoring</h3><p class="feel">A quieter chapter: rest, care, release</p><p class="prompt">What are you giving yourself permission to let go of this season?</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="how" aria-labelledby="how-h">
+    <div class="wrap">
+      <p class="eyebrow">How it works</p>
+      <h2 id="how-h" style="margin-top: 10px">One practice, from season to today.</h2>
+      <ol class="steps">
+        <li><h3>Choose your season</h3><p>Tell Oasis the chapter you're in. Every step after this is optional.</p>
+          <div class="phone" role="img" aria-label="Choosing a season: Building is selected from the five seasons"><div class="screen" aria-hidden="true"><div class="p-bar"><i style="width:27%"></i></div><p class="p-q">What is your intention for this season?</p><div class="p-choice on"><span class="e">🪴</span><div><b>Building</b>Establishing new foundations and patterns</div><span class="p-radio"></span></div><div class="p-choice"><span class="e">🔥</span><div><b>Leveling Up</b>Already in motion, ready to push further</div><span class="p-radio"></span></div><div class="p-choice"><span class="e">🌊</span><div><b>Flowing</b>Maintaining what works, without pressure</div><span class="p-radio"></span></div><div class="p-choice"><span class="e">🔍</span><div><b>Understanding</b>Going inward, seeking clarity and patterns</div><span class="p-radio"></span></div><div class="p-choice"><span class="e">🌙</span><div><b>Restoring</b>A quieter chapter — rest, care, and release</div><span class="p-radio"></span></div><div class="p-btn">Continue</div></div></div></li>
+        <li><h3>Say what matters</h3><p>Write one line about what matters most this season. It sits under your greeting every day.</p>
+          <div class="phone" role="img" aria-label="Setting an intention: Maya writes Steadier mornings and sees it under the greeting"><div class="screen" aria-hidden="true"><div class="p-bar"><i style="width:81%"></i></div><div class="p-wrote"><div class="p-label">You wrote</div><p class="it">Someone who shows up for themselves, even on the slow days.</p></div><div class="p-label">Your intention</div><p class="p-q" style="margin-bottom:0!important">Now, in a few words, what matters most to you this season?</p><div class="p-field">Steadier mornings</div><div class="p-label">On your home screen</div><div class="mcard" style="background:#fff"><div class="greet-left"><span class="avatar">🌿</span><div class="greet-text"><p class="hello">Good morning, Maya</p><p class="hello-line">Steadier mornings</p><span class="badge">🪴 Building</span></div></div></div><div class="p-btn">Set my intention</div></div></div></li>
+        <li><h3>Practice daily</h3><p>Name one thing each morning, keep the habits that serve you, and close your day with a few words.</p>
+          <div class="phone" role="img" aria-label="An evening reflection: the morning's one thing, then what was done today, then space to write"><div class="screen" aria-hidden="true"><div class="p-nav"><span>←</span></div><div class="p-label">Evening reflection · 🪴 Building</div><p class="p-q">Close your day</p><div class="p-wrote"><div class="p-label">This morning</div><p class="it">Unpack the kitchen</p></div><div class="p-label">Today</div><p style="margin-bottom:calc(18 * var(--u))">Read · Drink water · Evening walk</p><div class="p-area">Slower than I wanted, but the kitchen finally feels like mine. I cooked in it tonight.</div><div class="p-btn">Save entry</div></div></div></li>
+        <li><h3>Close the season</h3><p>When you're ready for a new chapter, see what you did, where you started and what you're taking with you.</p>
+          <div class="phone" role="img" aria-label="Closing a Building season after 47 days: what was done, where it started, and what to take along"><div class="screen" aria-hidden="true"><div class="p-nav"><span>✕</span></div><p class="p-q" style="margin-bottom:calc(4 * var(--u))!important">Closing your 🪴 Building season</p><p class="p-small">47 days</p><p style="margin:calc(14 * var(--u)) 0 calc(18 * var(--u))">This season you journaled 18 times, moved 23 times and kept 3 habits going.</p><div class="p-wrote"><div class="p-label">When you started, you wrote</div><p class="it">Someone who shows up for themselves, even on the slow days.</p></div><p class="p-q" style="font-size:calc(23 * var(--u));margin-bottom:calc(12 * var(--u))!important">What are you taking with you?</p><div class="p-area">Mornings are mine now.</div><div class="p-btn">Continue</div></div></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section aria-labelledby="inside-h">
+    <div class="wrap">
+      <p class="eyebrow">Everything in one place</p>
+      <h2 id="inside-h" style="margin-top: 10px">Your whole day, one tap from home.</h2>
+      <div class="features">
+        <div class="feature g-practice"><div class="f-text"><span class="f-icon" aria-hidden="true">✦</span><h3>Habits and tasks</h3><p>Pick from habits chosen for your season or add your own. Tap to complete, and close a habit when its chapter ends.</p></div><div class="phone" role="img" aria-label="Daily Practice in an Understanding season: habits to tick and a short task list"><div class="screen" aria-hidden="true"><div class="p-nav"><span>←</span>My Considerations<span class="plus">+</span></div><div class="p-label">Habits</div><div class="p-row done"><span class="p-tile">🧘</span><span class="grow">Meditate<small>Daily</small></span><span class="p-tog">✓</span></div><div class="p-row"><span class="p-tile">💧</span><span class="grow">Drink water<small>8x daily</small></span><span class="p-tog" style="color:var(--muted)">−</span>3/8<span class="p-tog" style="color:var(--muted)">+</span></div><div class="p-row done"><span class="p-tile">🌙</span><span class="grow">Record your dreams<small>Daily</small></span><span class="p-tog">✓</span></div><div class="p-row"><span class="p-tile">💬</span><span class="grow">Talk it through<small>Daily</small></span><span class="p-tog"></span></div><div class="p-label" style="margin-top:calc(22 * var(--u))">Tasks</div><div class="p-row"><span class="box"></span><span class="grow">Call the bank</span><span class="d">Today</span></div><div class="p-row"><span class="box"></span><span class="grow">Return library books</span><span class="d">Friday</span></div><div class="p-row"><span class="box"></span><span class="grow">Plan a weekend away</span><span class="d"></span></div></div></div></div>
+        <div class="feature g-journal"><div class="f-text"><span class="f-icon" aria-hidden="true">◎</span><h3>Journal</h3><p>A prompt for each day of your season, morning check-ins, evening reflections, dreams and free writing.</p></div><div class="phone" role="img" aria-label="The journal: today's prompt, then morning check-in, evening reflection, dream journal and free write"><div class="screen" aria-hidden="true"><div class="p-nav"><span>←</span>Journal<span></span></div><div class="mcard g-journal"><div style="display:flex;justify-content:space-between;align-items:center"><span class="p-label" style="margin:0">Today's prompt</span><span class="badge" style="align-self:center">🪴 Building</span></div><p class="serif" style="font-style:italic;font-size:calc(22 * var(--u));margin:calc(16 * var(--u)) 0 calc(10 * var(--u))">Who are you building toward?</p><p class="p-small">Tap to write on this prompt</p></div><div class="p-label" style="margin-top:calc(22 * var(--u))">Or choose another</div><div class="p-grid"><div class="mcard" style="background:linear-gradient(135deg,#fff8f0,#fff0e4)"><div class="m-icon">🌅</div><div class="m-title">Morning check-in</div><p class="m-sub">What's one thing for today?</p></div><div class="mcard" style="background:linear-gradient(135deg,#f0f0ff,#ede8f8)"><div class="m-icon">🌙</div><div class="m-title">Evening reflection</div><p class="m-sub">Close your day</p></div><div class="mcard" style="background:linear-gradient(135deg,#f0fff8,#e8f8f0)"><div class="m-icon">✦</div><div class="m-title">Dream journal</div><p class="m-sub">Capture last night's dreams</p></div><div class="mcard" style="background:linear-gradient(135deg,#faf8f4,#f5f0e8)"><div class="m-icon">◎</div><div class="m-title">Free write</div><p class="m-sub">Blank page, no agenda</p></div></div></div></div></div>
+        <div class="feature g-nutrition"><div class="f-text"><span class="f-icon" aria-hidden="true">🌿</span><h3>Nutrition</h3><p>Notice how meals make you feel, or track calories and macros with a food search and barcode scanner. Your choice.</p></div><div class="phone" role="img" aria-label="Logging a meal by how it felt, with no calorie counting"><div class="screen" aria-hidden="true"><div class="p-handle"></div><p class="p-sheet">Log a meal</p><div class="p-label">What did you eat?</div><div class="p-field" style="border:1px solid var(--border);margin-top:0">Scrambled eggs on sourdough</div><div class="p-label">How did it feel?</div><div class="feel"><span class="on">Nourishing</span><span>Satisfying</span><span class="on">Energizing</span><span>Light</span><span>Heavy</span><span>Rushed</span><span>Comforting</span></div><div class="p-label">How did your body feel after?</div><div class="feel"><span>Energized</span><span>Sluggish</span><span>Clear</span><span>Bloated</span><span class="on">Steady</span><span>Tired</span></div><div class="p-wrote"><p class="it">Did this meal fuel what you're building today?</p></div><div class="p-btn" style="margin-top:0">Save meal</div></div></div></div>
+        <div class="feature g-fitness"><div class="f-text"><span class="f-icon" aria-hidden="true">◈</span><h3>Movement</h3><p>Log a walk in seconds or a full workout set by set. A ten-minute walk counts as much as a training session.</p></div><div class="phone" role="img" aria-label="Logging a 35 minute walk: activity, time, effort and how the body feels"><div class="screen" aria-hidden="true"><div class="p-handle"></div><p class="p-sheet">Log movement</p><div class="p-label">What did you do?</div><div class="feel"><span class="on">Walk</span><span>Run</span><span>Yoga</span><span>Swim</span><span>Stretch</span><span>Cycle</span><span>Other</span></div><div class="p-label">How long?</div><div style="display:flex;align-items:center;gap:calc(10 * var(--u));margin-bottom:calc(18 * var(--u))"><span class="p-field" style="border:1px solid var(--border);margin:0">35</span><span class="p-small">minutes</span></div><div class="p-label">How was the effort?</div><div class="feel"><span>Easy</span><span class="on">Steady</span><span>Hard</span><span>Pushed it</span><span>Gentle</span><span>Exhausting</span></div><div class="p-label">How does your body feel after?</div><div class="feel"><span>Energized</span><span>Strong</span><span>Tired</span><span>Sore</span><span class="on">Clear</span><span>Calm</span><span>Depleted</span><span>Lighter</span></div><div class="p-btn">Save movement</div></div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt privacy" id="privacy" aria-labelledby="privacy-h">
+    <div class="wrap">
+      <div class="privacy-copy">
+        <p class="eyebrow">Privacy</p>
+        <h2 id="privacy-h">Your journal stays yours.</h2>
+        <p class="lead">A journal holds the most private things you'll ever write. Oasis treats it that way.</p>
+        <p><a href="privacy.html">Read the privacy policy</a></p>
+      </div>
+      <ul class="checks">
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2f6e48" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>No AI reads your entries, and they're never sent to one.</span></li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2f6e48" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>No ads, and your data is never sold.</span></li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2f6e48" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Only what you choose to enter. No wearables or passive tracking.</span></li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2f6e48" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Your words are always yours to export, on the free plan too.</span></li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2f6e48" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Our code is public. <a href="https://github.com/oasis-alltracker/all-tracker">See for yourself</a>.</span></li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2f6e48" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Delete your account, and everything in it, anytime.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="pricing" aria-labelledby="pricing-h">
+    <div class="wrap">
+      <p class="eyebrow">Pricing</p>
+      <h2 id="pricing-h" style="margin-top: 10px">Free is the practice.</h2>
+      <p class="lead" style="margin-top: 16px">Everything you do in Oasis every day is free, for good. Oasis Plus will add new ways to look back, go deeper and keep what you've built.</p>
+      <div class="price-grid">
+        <div class="price">
+          <span class="tag">Free</span>
+          <h3>Oasis</h3>
+          <ul>
+            <li>All five seasons and your intention</li>
+            <li>Habits, tasks and the daily journal with seasonal prompts</li>
+            <li>Nutrition and movement logging</li>
+            <li>Season close and your full history</li>
+            <li>Export your entries anytime</li>
+          </ul>
+        </div>
+        <div class="price">
+          <span class="tag soon">Coming in 2027</span>
+          <h3>Oasis Plus</h3>
+          <ul>
+            <li>Look back: stats, charts across seasons and your seasons archive</li>
+            <li>Go further: guided journeys and extra prompt packs</li>
+            <li>Keep it: designed keepsakes and a Year in seasons</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt signup" id="list" aria-labelledby="list-h">
+    <div class="wrap">
+      <p class="eyebrow">The new Oasis</p>
+      <h2 id="list-h">Be first to try the new Oasis.</h2>
+      <p class="lead">One email when it arrives, and the odd note after that. Nothing else.</p>
+      <form id="list-form" novalidate>
+        <label for="email">Email address</label>
+        <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+        <!-- A trap for bots: people never see or reach this field, so anything typed in it means a bot. -->
+        <div class="trap" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+        <button class="btn" type="submit">Join the list</button>
+      </form>
+      <p class="form-msg" id="form-msg" role="status" aria-live="polite"></p>
+      <div class="current" id="get">
+        <h3>Use the current app</h3>
+        <p class="note">This is today's Oasis, from before the redesign. It looks different from the preview above.</p>
+        <div class="actions">
+          <a class="btn outline" href="https://apps.apple.com/ca/app/oasis-wellness-journal-diary/id6462967918">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.2 1-4 2.5-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.5-1-2.5-4zM14 5.4c.7-.8 1.1-1.9 1-3-1 0-2.1.6-2.8 1.4-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.5 2.8-1.3z"/></svg>
+            App Store
+          </a>
+          <a class="btn outline" href="https://play.google.com/store/apps/details?id=com.oasistracker">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M5 3.5v17l14-8.5z"/></svg>
+            Google Play
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>© 2026 Oasis · <a href="mailto:hello@oasis-lifestyle.com">hello@oasis-lifestyle.com</a></p>
+    <ul>
+      <li><a href="our-story.html">Our story</a></li>
+      <li><a href="privacy.html">Privacy</a></li>
+      <li><a href="https://github.com/oasis-alltracker/all-tracker">Our code</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+  // The waitlist route in backend/waitlist (production). If it's ever emptied,
+  // the form falls back to opening an email to hello@oasis-lifestyle.com.
+  var FORM_ENDPOINT = 'https://pc42o3mjj7.execute-api.ca-central-1.amazonaws.com/production/v1/waitlist';
+
+  // One sample person per season. Each shows the
+  // app as it would look on their home screen this morning.
+  // done: a string means that card is in its fulfilled state.
+  var seasons = {
+    building: {
+      name: 'Maya', line: 'Steadier mornings', badge: '🪴 Building', dp: 'My Foundations', sub: '1 of 3 habits · 2 tasks remaining',
+      habits: [{ n: 'Drink water', c: '6/8' }, { n: 'Read', done: true }, { n: 'Wind down for bed' }],
+      tasks: [{ t: 'Unpack the kitchen', d: 'Today' }, { t: 'Find a gym', d: 'Friday' }],
+      nut: { copy: "Nourish what you're building." }, fit: { copy: 'Your movement, your way.' },
+      jr: { prompt: 'Who are you building toward?' },
+      persona: "Maya just moved cities for a new job. Her days don't have a shape yet."
+    },
+    leveling: {
+      name: 'Daniel', line: 'Training four days a week', badge: '🔥 Leveling Up', dp: 'My Standards', sub: '2 of 3 habits · 1 task remaining',
+      habits: [{ n: 'Train', done: true }, { n: 'Focused work' }, { n: 'Plan your day', done: true }],
+      tasks: [{ t: 'Book the race', d: 'Tomorrow' }],
+      nut: { done: '1,840 kcal today.' }, fit: { done: 'Moved today.' },
+      jr: { prompt: 'What would leveling up actually look like for you?' },
+      persona: 'Daniel leads a team and is training for his first half marathon.'
+    },
+    flowing: {
+      name: 'Priya', line: "Keeping what's working", badge: '🌊 Flowing', dp: 'My Flow', sub: '1 of 3 habits',
+      habits: [{ n: 'Go for a walk', done: true }, { n: 'Cook a meal' }, { n: 'Connect with someone' }],
+      tasks: [],
+      nut: { done: 'Nourished today.' }, fit: { copy: 'Move however feels right.' },
+      jr: { prompt: 'What does feeling in flow mean to you right now?' },
+      persona: 'Life is good for Priya after a hard few years. She wants to keep it that way.'
+    },
+    understanding: {
+      name: 'Sam', line: 'Being honest with myself', badge: '🔍 Understanding', dp: 'My Considerations', sub: '2 of 3 habits · 1 task remaining',
+      habits: [{ n: 'Meditate', done: true }, { n: 'Record your dreams', done: true }, { n: 'Talk it through' }],
+      tasks: [{ t: 'Call the bank', d: '' }],
+      nut: { copy: 'Notice how food makes you feel.' }, fit: { copy: 'Your body knows what it needs.' },
+      jr: { done: 'Reflected today.' },
+      persona: 'A long relationship just ended. Sam writes a lot, and wants to understand their own patterns.'
+    },
+    restoring: {
+      name: 'Ruth', line: '', seasonLine: 'Be gentle with yourself today.', badge: '🌙 Restoring', dp: "Today's Essentials", sub: '0 of 1 habit',
+      habits: [{ n: 'Get some fresh air' }],
+      tasks: [],
+      nut: { copy: 'Nourish yourself gently.' }, fit: { copy: 'Move if it feels good today.' },
+      jr: { prompt: 'What are you giving yourself permission to let go of this season?' },
+      persona: 'Ruth is on leave after burnout. She skipped the intention, so her greeting keeps the season’s own line.'
+    }
+  };
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text) n.textContent = text;
+    return n;
+  }
+
+  function fill(card, target, state, gradient, kind) {
+    var box = document.getElementById(target);
+    box.textContent = '';
+    if (state.done) {
+      card.className = 'mcard g-done';
+      var row = el('div', 'm-done');
+      row.appendChild(el('span', 'm-check', '✓'));
+      row.appendChild(el('span', '', state.done));
+      box.appendChild(row);
+    } else {
+      card.className = 'mcard ' + gradient;
+      box.appendChild(el('p', kind === 'prompt' ? 'm-prompt' : 'm-copy', state.prompt || state.copy));
+    }
+  }
+
+  function render(key) {
+    var s = seasons[key];
+    document.getElementById('demo-hello').textContent = 'Good morning, ' + s.name;
+    document.getElementById('demo-line').textContent = s.line || s.seasonLine;
+    document.getElementById('demo-badge').textContent = s.badge;
+    document.getElementById('demo-dp').textContent = s.dp;
+    document.getElementById('demo-dp-card').className = 'mcard g-' + key;
+    document.getElementById('demo-dp-sub').textContent = s.sub;
+
+    var habits = document.getElementById('demo-habits');
+    habits.textContent = '';
+    s.habits.forEach(function (h) {
+      var p = el('span', 'pill' + (h.done ? ' done' : '') + (h.c ? ' counted' : ''));
+      p.appendChild(el('span', 'dot'));
+      p.appendChild(document.createTextNode(h.n));
+      if (h.c) p.appendChild(el('span', 'count', h.c));
+      habits.appendChild(p);
+    });
+
+    var wrap = document.getElementById('demo-tasks-wrap');
+    var tasks = document.getElementById('demo-tasks');
+    tasks.textContent = '';
+    wrap.hidden = s.tasks.length === 0;
+    s.tasks.forEach(function (t) {
+      var row = el('div', 'task');
+      row.appendChild(el('span', 'box'));
+      row.appendChild(el('span', 't', t.t));
+      row.appendChild(el('span', 'd', t.d));
+      tasks.appendChild(row);
+    });
+
+    fill(document.getElementById('demo-nut-card'), 'demo-nut', s.nut, 'g-nutrition', 'copy');
+    fill(document.getElementById('demo-fit-card'), 'demo-fit', s.fit, 'g-fitness', 'copy');
+    fill(document.getElementById('demo-jr-card'), 'demo-jr', s.jr, 'g-journal', 'prompt');
+
+    document.getElementById('demo-persona').textContent = s.persona;
+    document.getElementById('demo-phone').setAttribute('aria-label',
+      'The Oasis home screen in ' + s.badge.replace(/^\S+\s/, '') + ' season for ' + s.name + ': greeting, today’s habits, nutrition and fitness cards, and the journal card');
+  }
+
+  document.querySelectorAll('[data-season]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      render(btn.dataset.season);
+      document.querySelectorAll('[data-season]').forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+    });
+  });
+
+  document.getElementById('list-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var input = document.getElementById('email');
+    var msg = document.getElementById('form-msg');
+    var email = input.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      msg.style.color = '#9a3b1e';
+      msg.textContent = 'Please enter a valid email address.';
+      input.focus();
+      return;
+    }
+    msg.style.color = '';
+    if (!FORM_ENDPOINT) {
+      window.location.href = 'mailto:hello@oasis-lifestyle.com?subject=' + encodeURIComponent('Add me to the Oasis list') + '&body=' + encodeURIComponent('Please add ' + email + ' to the Oasis list.');
+      msg.textContent = 'Your email app should open. Send the message to join.';
+      return;
+    }
+    var button = this.querySelector('button');
+    button.disabled = true;
+    msg.textContent = 'Adding you…';
+    fetch(FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email, website: document.getElementById('website').value }) })
+      .then(function (r) { if (!r.ok) throw new Error(); msg.textContent = "You're on the list. Thank you."; input.value = ''; })
+      .catch(function () { msg.style.color = '#9a3b1e'; msg.textContent = 'That didn’t go through. Please try again, or email hello@oasis-lifestyle.com.'; })
+      .then(function () { button.disabled = false; });
+  });
+</script>
+</body>
+</html>
