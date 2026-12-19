@@ -758,6 +758,19 @@ functions:
           method: delete
           cors: true
 
+  ##### W E B S I T E #####
+  waitlist:
+    handler: waitlist/index.handler
+    role:
+      Fn::GetAtt:
+        - waitlistRole
+        - Arn
+    events:
+      - http:
+          path: v1/waitlist
+          method: post
+          cors: true
+
 ############## R E S O U R C E S ##############
 resources:
   Resources:
@@ -987,6 +1000,50 @@ resources:
                     Fn::GetAtt:
                       - trackerTable
                       - Arn
+                - Effect: Allow
+                  Action:
+                    - logs:CreateLogGroup
+                    - logs:CreateLogStream
+                    - logs:PutLogEvents
+                  Resource:
+                    - "Fn::Join":
+                        - ":"
+                        - - "arn:aws:logs"
+                          - Ref: "AWS::Region"
+                          - Ref: "AWS::AccountId"
+                          - "log-group:/aws/lambda/*:*:*"
+
+    # The website's waitlist form is public, so its role can only add items
+    # whose PK is "waitlist". It can't read or change anything else.
+    waitlistRole:
+      Type: AWS::IAM::Role
+      Properties:
+        RoleName: waitlistRole-${opt:stage, 'dev'}
+        AssumeRolePolicyDocument:
+          Version: "2012-10-17"
+          Statement:
+            - Effect: Allow
+              Principal:
+                Service:
+                  - lambda.amazonaws.com
+              Action:
+                - sts:AssumeRole
+        Policies:
+          - PolicyName: Policy-waitlistRole-${opt:stage, 'dev'}
+            PolicyDocument:
+              Version: "2012-10-17"
+              Statement:
+                - Effect: "Allow"
+                  Action:
+                    - dynamodb:UpdateItem
+                  Resource:
+                    Fn::GetAtt:
+                      - trackerTable
+                      - Arn
+                  Condition:
+                    ForAllValues:StringEquals:
+                      dynamodb:LeadingKeys:
+                        - waitlist
                 - Effect: Allow
                   Action:
                     - logs:CreateLogGroup
