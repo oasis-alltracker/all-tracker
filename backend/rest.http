@@ -1170,3 +1170,14 @@ Authorization: Bearer token
 GET https://8svmwrf55j.execute-api.ca-central-1.amazonaws.com/dev/v1/sleepStats?sunday=20240609
 Authorization: Bearer token
 ###
+//-------------W E B S I T E----------------
+//-------------------------------------------
+//Join the waitlist from the website's form. No sign-in.
+//Answers { joined: true } for any valid email, even one already on the list.
+//A filled-in "website" field (the form's hidden bot trap) saves nothing.
+POST https://8svmwrf55j.execute-api.ca-central-1.amazonaws.com/dev/v1/waitlist
+
+{
+   "email": "YOUR_EMAIL"
+}
+###
