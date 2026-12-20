@@ -71,6 +71,8 @@ or with the goldens only by eye.
 - `onboarding-<season>-NN-closing`: the closing screen. The real flow only
   reaches it after saving to the backend, which is blocked, so the harness
   renders ClosingStep with the counts the run entered.
+- `home-<season>`: the home screen for each season, with no intention;
+  `home-building-intention` with one, `home-building-menu` with the menu open.
 
 The run stops before the last setup step's button, because that button saves.
 

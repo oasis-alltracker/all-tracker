@@ -105,6 +105,7 @@ const RELAUNCH_DIRS = [
   "src/components/auth",
   "src/screens/Auth",
   "src/screens/Onboarding",
+  "src/screens/Home",
 ];
 const USES_THEME = /from ["'](\.\.?\/)+(theme|src\/theme)["']|useOasisTheme/;
 

@@ -7,3 +7,10 @@ export function greetingFor(name, now = new Date()) {
   const trimmed = name?.trim();
   return trimmed ? `${greeting}, ${trimmed}` : greeting;
 }
+
+// The greeting's second line: the user's intention, shown on its own, or the
+// season's line when there isn't one (thesis_alignment.md, "On the home
+// screen"). Onboarding's preview shows the same rule as they type.
+export function greetingLine(seasonGreeting, intention) {
+  return intention?.trim() || seasonGreeting;
+}

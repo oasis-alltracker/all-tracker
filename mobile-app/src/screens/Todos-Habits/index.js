@@ -17,7 +17,7 @@ import MyTasks from "./MyTasks";
 import MyHabits from "./MyHabits";
 import Statistics from "./Statistics";
 
-import MenuIcon from "../../assets/icons/menu";
+import BackIcon from "../../assets/icons/arrowLeft";
 
 import { getAccessToken } from "../../user/keychain";
 import HabitsAPI from "../../api/habits/habitsAPI";
@@ -1006,9 +1006,11 @@ const TodosHabits = ({ navigation }) => {
         <Spinner visible={isLoading}></Spinner>
         <TouchableOpacity
           style={styles.headerButton}
-          onPress={() => navigation.openDrawer()}
+          onPress={() => navigation.goBack()}
+          accessibilityRole="button"
+          accessibilityLabel="Back"
         >
-          <MenuIcon />
+          <BackIcon width={30} height={30} />
         </TouchableOpacity>
         <TabView
           navigationState={{ index: pageIndex, routes }}

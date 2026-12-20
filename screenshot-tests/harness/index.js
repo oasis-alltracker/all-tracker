@@ -10,6 +10,9 @@
 //                                      the closing screen with those counts
 //                                      (the real flow only reaches it after a
 //                                      backend save, which capture blocks)
+//   ?view=home&season=building&name=Maya&intention=...&menu=1
+//                                      the home screen with that user record;
+//                                      menu=1 opens the menu sheet
 // Add a case below when a new screen (Home, Journal...) is built.
 import "react-native-gesture-handler";
 import React from "react";
@@ -51,6 +54,23 @@ function Screen() {
         progress={0.95}
         onDone={() => {}}
       />
+    );
+  }
+  if (view === "home") {
+    const HomeView = require("../src/screens/Home/HomeView").default;
+    const HomeMenuSheet = require("../src/screens/Home/HomeMenuSheet").default;
+    return (
+      <>
+        <HomeView
+          name={params.get("name") || "Maya"}
+          season={params.get("season") || "building"}
+          intention={params.get("intention") || ""}
+          now={new Date()}
+          onOpen={() => {}}
+          onOpenMenu={() => {}}
+        />
+        <HomeMenuSheet visible={params.get("menu") === "1"} onClose={() => {}} />
+      </>
     );
   }
   return <Text>Unknown view: {view}</Text>;

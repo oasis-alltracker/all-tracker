@@ -4,6 +4,7 @@ import { useFonts } from "expo-font";
 import { NavigationContainer } from "@react-navigation/native";
 import AppNavigator from "./src/navigators";
 import navigationService from "./src/navigators/navigationService";
+import { routeForNotification } from "./src/navigators/mainRoutes";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { Provider } from "react-redux";
@@ -41,7 +42,7 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [isConnected, setIsConnected] = useState(false);
   const [initialRoute, setInitialRoute] = useState("auth");
-  const [initialMainRoute, setInitialMainRoute] = useState("mainscreen");
+  const [initialMainRoute, setInitialMainRoute] = useState("home");
 
   const [notification, setNotification] = useState(false);
   const notificationListener = useRef();
@@ -64,25 +65,10 @@ export default function App() {
 
     responseListener.current =
       Notifications.addNotificationResponseReceivedListener((event) => {
-        if (event.notification.request.content.title === "Habit Journal") {
-          setInitialMainRoute("todos-habits");
-        } else if (
-          event.notification.request.content.title === "Task Reminder"
-        ) {
-          setInitialMainRoute("todos-habits");
-        } else if (
-          event.notification.request.content.title === "Wellness check-in"
-        ) {
-          setInitialMainRoute("mood-sleep");
-        } else if (
-          event.notification.request.content.title === "Sleep review"
-        ) {
-          setInitialMainRoute("mood-sleep");
-        } else if (
-          event.notification.request.content.title === "Bedtime reminder"
-        ) {
-          setInitialMainRoute("mood-sleep");
-        }
+        const route = routeForNotification(
+          event.notification.request.content.title,
+        );
+        if (route) setInitialMainRoute(route);
       });
 
     return () => {
