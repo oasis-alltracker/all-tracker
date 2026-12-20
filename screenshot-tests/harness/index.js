@@ -10,9 +10,11 @@
 //                                      the closing screen with those counts
 //                                      (the real flow only reaches it after a
 //                                      backend save, which capture blocks)
-//   ?view=home&season=building&name=Maya&intention=...&menu=1
-//                                      the home screen with that user record;
-//                                      menu=1 opens the menu sheet
+//   ?view=home&season=building&name=Maya&intention=...&state=...&menu=1
+//                                      the home screen with that user record
+//                                      and sample habits and tasks; state is
+//                                      empty, ticked or done; menu=1 opens the
+//                                      menu sheet
 // Add a case below when a new screen (Home, Journal...) is built.
 import "react-native-gesture-handler";
 import React from "react";
@@ -30,6 +32,37 @@ Text.defaultProps = { maxFontSizeMultiplier: 1.0 };
 const params = new URLSearchParams(
   typeof window !== "undefined" ? window.location.search : "",
 );
+
+// What useHomeData would return, built from sample backend records.
+function homeData(state) {
+  const { buildHabits, buildTasks } = require("../src/screens/Home/homeData");
+  const { addDays, appDay } = require("../src/utils/dates");
+  const day = appDay();
+  const empty = state === "empty";
+  const done = state === "done";
+  const habit = (name, count, threshold = 1) => ({ SK: name, name, count, threshold, isPositive: true });
+  const toDo = (toDoID, name, dateStamp) => ({ toDoID, name, dateStamp });
+  return {
+    day,
+    habits: buildHabits(
+      empty ? [] : [habit("Meditate", 1), habit("Drink water", 3, 8), habit("Read", 0), habit("Walk", 1)],
+    ),
+    tasks: buildTasks(
+      empty
+        ? []
+        : [
+            toDo("3", "Plan Sunday's long run with the whole group", addDays(day, 3)),
+            toDo("1", "Book the dentist", addDays(day, -4)),
+            toDo("4", "Sort the photos", "noDueDate"),
+          ],
+      empty ? [] : [{ SK: "2", name: "Water the plants", nextDueDate: day, schedule: [1] }],
+      day,
+    ),
+    journal: done,
+    nutrition: done ? "1,840 kcal today." : null,
+    fitness: done,
+  };
+}
 
 function Screen() {
   const view = params.get("view") || "gallery";
@@ -66,6 +99,8 @@ function Screen() {
           season={params.get("season") || "building"}
           intention={params.get("intention") || ""}
           now={new Date()}
+          data={homeData(params.get("state"))}
+          ticked={params.get("state") === "ticked" ? ["toDo-1"] : []}
           onOpen={() => {}}
           onOpenMenu={() => {}}
         />

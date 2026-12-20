@@ -58,3 +58,20 @@ function toUTC(dateStamp) {
     Number(dateStamp.slice(6, 8)),
   );
 }
+
+// The day of the week, 0 = Sunday, as the backend numbers them.
+export function weekdayOf(dateStamp) {
+  return new Date(toUTC(dateStamp)).getUTCDay();
+}
+
+// How long until the app's day rolls over at the next 4 am.
+export function msUntilNextAppDay(now = new Date()) {
+  const daysAhead = now.getHours() < DAY_STARTS_AT ? 0 : 1;
+  const next = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() + daysAhead,
+    DAY_STARTS_AT,
+  );
+  return next - now;
+}

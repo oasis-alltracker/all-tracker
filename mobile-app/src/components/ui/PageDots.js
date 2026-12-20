@@ -7,6 +7,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { makeStyles, useOasisTheme } from "../../theme";
+import { copy } from "./copy";
 
 // PageDots (DS-02): pager indicator. 6px dots; the active one stretches into a
 // 20px pill in the text colour (Master Spec §1).
@@ -22,7 +23,7 @@ export default function PageDots({ count = 2, activeIndex = 0, style }) {
     <View
       style={[styles.row, style]}
       accessibilityRole="adjustable"
-      accessibilityLabel={`Page ${activeIndex + 1} of ${count}`}
+      accessibilityLabel={copy.page(activeIndex + 1, count)}
     >
       {Array.from({ length: count }, (_, i) => (
         <Dot key={i} active={i === activeIndex} />

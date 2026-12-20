@@ -1,6 +1,7 @@
 import React from "react";
 import { View } from "react-native";
 import { makeStyles } from "../../theme";
+import { copy } from "./copy";
 import PressableScale from "./PressableScale";
 
 // AddButton (DS-02 addition): the 32px dark "+" circle at the top right of
@@ -8,7 +9,7 @@ import PressableScale from "./PressableScale";
 // mocks). The plus is drawn with two bars rather than a "+" character so it
 // sits exactly in the centre on both platforms.
 //   accessibilityLabel  say what it adds, e.g. "Add task"
-export default function AddButton({ onPress, accessibilityLabel = "Add", style }) {
+export default function AddButton({ onPress, accessibilityLabel = copy.add, style }) {
   const styles = useStyles();
   return (
     <PressableScale

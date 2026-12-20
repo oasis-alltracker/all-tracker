@@ -3,6 +3,7 @@ import { View } from "react-native";
 import { Text } from "./Text";
 import { makeStyles } from "../../theme";
 import Card from "./Card";
+import { copy } from "./copy";
 
 // FulfillmentCard (DS-02): a home feature card (Journal, Nutrition, Fitness)
 // with its two states. Source: home mock + Home Screen Spec §3–5.
@@ -34,7 +35,7 @@ export default function FulfillmentCard({
     <Card
       gradient={fulfilled ? "fulfilled" : gradient}
       onPress={onPress}
-      accessibilityLabel={fulfilled ? `${title}. ${fulfilledText}` : title}
+      accessibilityLabel={fulfilled ? copy.fulfilledCard(title, fulfilledText) : title}
       style={style}
     >
       {icon ? <Text style={styles.icon}>{icon}</Text> : null}

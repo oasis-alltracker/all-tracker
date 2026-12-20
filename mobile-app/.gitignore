@@ -75,3 +75,7 @@ yarn-error.*
 *.tsbuildinfo
 
 # @end expo-cli
+
+# App Store listing from `eas metadata:pull` (has App Review contact details and the demo login)
+/store.config.json
+/store/

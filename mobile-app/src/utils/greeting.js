@@ -1,11 +1,12 @@
+import { copy } from "./copy.js"; // extension so unit tests can load it
+
 // "Good morning, Aidan", or just "Good morning" without a name. Follows the
 // clock, not the app day: at 1 am it's morning (thesis_alignment.md, "App day").
 export function greetingFor(name, now = new Date()) {
   const hour = now.getHours();
-  const greeting =
-    hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+  const part = hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening";
   const trimmed = name?.trim();
-  return trimmed ? `${greeting}, ${trimmed}` : greeting;
+  return trimmed ? copy.greeting[`${part}Named`](trimmed) : copy.greeting[part];
 }
 
 // The greeting's second line: the user's intention, shown on its own, or the
