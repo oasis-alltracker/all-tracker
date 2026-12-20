@@ -5,7 +5,7 @@ import {
   useWindowDimensions,
 } from "react-native";
 import React, { useState, useEffect, useContext } from "react";
-import MenuIcon from "../../assets/icons/menu";
+import BackIcon from "../../assets/icons/arrowLeft";
 import Main from "./Main";
 import Statistics from "./Statistics";
 import Diet from "./Diet";
@@ -368,9 +368,11 @@ const FitnessDiet = ({ navigation, route }) => {
       <View style={styles.container}>
         <TouchableOpacity
           style={styles.headerButton}
-          onPress={() => navigation.openDrawer()}
+          onPress={() => navigation.goBack()}
+          accessibilityRole="button"
+          accessibilityLabel="Back"
         >
-          <MenuIcon />
+          <BackIcon width={30} height={30} />
         </TouchableOpacity>
         <TabView
           navigationState={{ index: pageIndex, routes }}

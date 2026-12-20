@@ -218,6 +218,23 @@ for (const key of only) {
   common = true;
 }
 
+// 3. Home: each season without an intention, then Building with one and with
+// the menu open.
+for (const key of only) {
+  const page = await open(`view=home&season=${key}&name=${SAMPLE.name}`);
+  await shot(page, `home-${key}`);
+  await page.close();
+}
+if (only.includes("building")) {
+  const q = (extra) => `view=home&season=building&name=${SAMPLE.name}&${extra}`;
+  const withIntention = await open(q(`intention=${encodeURIComponent(SAMPLE.intention.building)}`));
+  await shot(withIntention, "home-building-intention");
+  await withIntention.close();
+  const menu = await open(q("menu=1"));
+  await shot(menu, "home-building-menu");
+  await menu.close();
+}
+
 await browser.close();
 server.close();
 console.log(blocked.length ? `Blocked ${blocked.length} outside requests:\n${blocked.join("\n")}` : "No outside requests were attempted.");
