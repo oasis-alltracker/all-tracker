@@ -2,6 +2,7 @@ import React from "react";
 import { View } from "react-native";
 import { Text } from "./Text";
 import { makeStyles } from "../../theme";
+import { copy } from "./copy";
 
 // HabitPill (DS-02 addition): compact habit pill on the home Daily Practice
 // card. Source: oasis_design_system.html "Habit Pills" + home mock + Master
@@ -19,13 +20,14 @@ import { makeStyles } from "../../theme";
 export default function HabitPill({ name, done = false, color, count, target, style }) {
   const styles = useStyles();
   const counted = target > 1;
-  const label = counted ? `${name}, ${count ?? 0} of ${target}` : name;
+  const countedLabel = done ? copy.habit.countDone : copy.habit.count;
+  const plainLabel = done ? copy.habit.done(name) : name;
 
   return (
     <View
       style={[styles.pill, done && styles.pillDone, counted && styles.pillCounted, style]}
       accessible
-      accessibilityLabel={`${label}${done ? ", done" : ""}`}
+      accessibilityLabel={counted ? countedLabel(name, count ?? 0, target) : plainLabel}
     >
       <View
         style={[
@@ -62,7 +64,7 @@ export function HabitPillRow({ habits, max = 3, style }) {
         <View
           style={[styles.pill, styles.more]}
           accessible
-          accessibilityLabel={`${overflow} more habits`}
+          accessibilityLabel={copy.moreHabits(overflow)}
         >
           <Text style={styles.moreLabel}>+{overflow}</Text>
         </View>
@@ -90,7 +92,7 @@ const useStyles = makeStyles((t) => ({
     borderColor: t.colors.fulfilledBorder,
   },
   // room on the right so the corner badge doesn't cover the name
-  pillCounted: { paddingRight: 14 },
+  pillCounted: { paddingRight: 23 },
   dot: {
     width: 5,
     height: 5,

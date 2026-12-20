@@ -2,9 +2,11 @@ import React from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "../../components/ui/Text";
-import { Card, FulfillmentCard, SeasonBadge } from "../../components/ui";
-import { getSeason, makeStyles, useOasisTheme } from "../../theme";
+import { FulfillmentCard, SeasonBadge } from "../../components/ui";
+import { getSeason, makeStyles, universalCopy } from "../../theme";
 import { greetingFor, greetingLine } from "../../utils/greeting";
+import { copy } from "./copy";
+import PracticeCard from "./PracticeCard";
 
 // The relaunch home screen (Home Screen Spec; Master Spec §3), drawn from
 // props only so the screenshot harness can render it without a backend.
@@ -17,6 +19,10 @@ import { greetingFor, greetingLine } from "../../utils/greeting";
 //   name, season, intention   from the user record. The intention replaces the
 //                             greeting's seasonal line (thesis_alignment.md)
 //   now                       for "Good morning / afternoon / evening"
+//   data                      from useHomeData: { day, habits, tasks, journal,
+//                             nutrition, fitness }. nutrition is the line to
+//                             show once something is logged, or null
+//   ticked, onToggleTask      see PracticeCard
 //   onOpen(section)           "practice" | "nutrition" | "fitness" | "journal"
 //   onOpenMenu
 export default function HomeView({
@@ -24,10 +30,12 @@ export default function HomeView({
   season: seasonKey,
   intention,
   now = new Date(),
+  data,
+  ticked,
+  onToggleTask,
   onOpen,
   onOpenMenu,
 }) {
-  const t = useOasisTheme();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   const season = getSeason(seasonKey);
@@ -52,7 +60,7 @@ export default function HomeView({
           onPress={onOpenMenu}
           hitSlop={6}
           accessibilityRole="button"
-          accessibilityLabel="Menu"
+          accessibilityLabel={copy.menu.open}
           style={({ pressed }) => [styles.menuButton, pressed && styles.pressed]}
         >
           <View style={styles.menuLine} />
@@ -66,24 +74,27 @@ export default function HomeView({
         style={styles.scroll}
         contentContainerStyle={[
           styles.cards,
-          { paddingBottom: 28 + insets.bottom },
+          { paddingBottom: Math.max(28, insets.bottom) },
         ]}
         showsVerticalScrollIndicator={false}
       >
-        <Card
-          gradient={t.practiceGradients[season.key]}
-          onPress={() => onOpen?.("practice")}
-          accessibilityLabel={season.practiceTitle}
-        >
-          <Text style={styles.icon}>✦</Text>
-          <Text style={styles.title}>{season.practiceTitle}</Text>
-        </Card>
+        <PracticeCard
+          season={season}
+          habits={data.habits}
+          tasks={data.tasks}
+          ticked={ticked}
+          today={data.day}
+          onOpen={() => onOpen?.("practice")}
+          onToggleTask={onToggleTask}
+        />
 
         <View style={styles.row}>
           <FulfillmentCard
             icon="🌿"
-            title="Nutrition"
+            title={copy.nutrition.title}
             gradient="nutrition"
+            fulfilled={!!data.nutrition}
+            fulfilledText={data.nutrition}
             onPress={() => onOpen?.("nutrition")}
             style={styles.half}
           >
@@ -91,8 +102,10 @@ export default function HomeView({
           </FulfillmentCard>
           <FulfillmentCard
             icon="◈"
-            title="Fitness"
+            title={copy.fitness.title}
             gradient="fitness"
+            fulfilled={data.fitness}
+            fulfilledText={universalCopy.fitnessFulfilled}
             onPress={() => onOpen?.("fitness")}
             style={styles.half}
           >
@@ -102,11 +115,13 @@ export default function HomeView({
 
         <FulfillmentCard
           icon="◎"
-          title="Journal"
+          title={copy.journal.title}
           gradient="journal"
+          fulfilled={data.journal}
+          fulfilledText={universalCopy.journalFulfilled}
           onPress={() => onOpen?.("journal")}
         >
-          <Text style={styles.prompt}>“{season.journalPrompt}”</Text>
+          <Text style={styles.prompt}>{copy.journal.prompt(season.journalPrompt)}</Text>
         </FulfillmentCard>
       </ScrollView>
     </View>
@@ -164,8 +179,6 @@ const useStyles = makeStyles((t) => ({
   cards: { paddingTop: 14, paddingHorizontal: 18, gap: 11 },
   row: { flexDirection: "row", gap: 11 },
   half: { flex: 1 },
-  icon: { ...t.text.cardIcon, color: t.colors.text, marginBottom: 6 },
-  title: { ...t.text.cardTitle, color: t.colors.text, marginBottom: 3 },
   sub: { ...t.text.cardSub, color: t.colors.textMuted },
   prompt: { ...t.text.cardPrompt, color: t.colors.textMuted, marginTop: 9 },
 }));

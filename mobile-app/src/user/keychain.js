@@ -44,6 +44,7 @@ export async function getAccessToken() {
     try {
       const newAccessToken = await LoginAPI.refreshToken(refreshToken);
       await saveToken("accessToken", newAccessToken.accessToken);
+      return newAccessToken.accessToken;
     } catch (e) {
       await SecureStore.deleteItemAsync("refreshToken");
       await SecureStore.deleteItemAsync("accessToken");

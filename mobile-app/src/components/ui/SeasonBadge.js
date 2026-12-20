@@ -1,6 +1,7 @@
 import React from "react";
 import { Text } from "./Text";
 import { getSeason, makeStyles } from "../../theme";
+import { copy } from "./copy";
 import PressableScale from "./PressableScale";
 
 // SeasonBadge (DS-02): white pill showing the season emoji + name, e.g.
@@ -15,7 +16,7 @@ export default function SeasonBadge({ season, onPress, style }) {
   return (
     <PressableScale
       onPress={onPress}
-      accessibilityLabel={onPress ? `${s.name} season. Change season` : `${s.name} season`}
+      accessibilityLabel={onPress ? copy.changeSeason(s.name) : copy.season(s.name)}
       style={[styles.badge, style]}
     >
       <Text style={styles.label}>

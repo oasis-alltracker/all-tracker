@@ -140,7 +140,7 @@ export const seasons = {
     nutritionUnfulfilled: "Nourish the effort.",
     fitnessUnfulfilled: "Bring what you've got today.",
     journalAffirmation: null, // TODO(copy): undefined in spec
-    emptyTasks: null, // TODO(copy): undefined in spec
+    emptyTasks: "A clear list. What would raise the bar?", // approved 2026-12-18
     reflectiveNutritionQuestion: null, // TODO(copy): undefined in spec
     onboarding: {
       description: "Already in motion, ready to push further",
@@ -168,7 +168,7 @@ export const seasons = {
     nutritionUnfulfilled: "Nourish the flow.",
     fitnessUnfulfilled: "Move however feels right.",
     journalAffirmation: null, // TODO(copy): undefined in spec
-    emptyTasks: null, // TODO(copy): undefined in spec
+    emptyTasks: "Nothing on the list. Let the day unfold.", // approved 2026-12-18
     reflectiveNutritionQuestion: null, // TODO(copy): undefined in spec
     onboarding: {
       description: "Maintaining what works, without pressure",
@@ -196,7 +196,7 @@ export const seasons = {
     nutritionUnfulfilled: "Notice how food makes you feel.",
     fitnessUnfulfilled: "Your body knows what it needs.",
     journalAffirmation: null, // TODO(copy): undefined in spec
-    emptyTasks: null, // TODO(copy): undefined in spec
+    emptyTasks: "A clear list. Room to notice.", // approved 2026-12-18
     reflectiveNutritionQuestion: null, // TODO(copy): undefined in spec
     onboarding: {
       description: "Going inward, seeking clarity and patterns",

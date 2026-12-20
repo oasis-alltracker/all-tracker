@@ -30,6 +30,7 @@ import {
   steadyKeyboardHeight,
   useKeyboardVisible,
 } from "../../utils/useKeyboardVisible";
+import { copy } from "./copy";
 
 // BottomSheet (DS-02): the sheet used for tasks, nutrition check-ins, fitness
 // logging and the season change. Built on React Native's Modal and Reanimated:
@@ -199,7 +200,7 @@ export default function BottomSheet({
 
   const handle = (
     <View style={styles.handleArea}>
-      <View style={styles.handle} accessibilityLabel="Swipe down to close" />
+      <View style={styles.handle} accessibilityLabel={copy.closeSheet} />
     </View>
   );
 

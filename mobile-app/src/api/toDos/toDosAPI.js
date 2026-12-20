@@ -37,9 +37,10 @@ class ToDosAPI {
     return response?.data?.ID;
   }
 
-  static async updateToDo(token, toDoID, toDo) {
-    const today = new Date();
-    toDo.completionDate = moment(today).format("YYYYMMDD");
+  // completionDate: the relaunch screens pass the app day (utils/dates.js).
+  // The legacy ones leave it out and get the calendar date.
+  static async updateToDo(token, toDoID, toDo, completionDate) {
+    toDo.completionDate = completionDate ?? moment().format("YYYYMMDD");
     const headers = {
       Authorization: `Bearer ${token}`,
     };

@@ -3,6 +3,7 @@ import { Pressable } from "react-native";
 import { Text } from "../../components/ui/Text";
 import { BottomSheet } from "../../components/ui";
 import { makeStyles } from "../../theme";
+import { copy } from "./copy";
 
 // The home menu (dev plan H-06): the top-right button opens this sheet in
 // place of the old hamburger drawer. Settings is the only item for now; log
@@ -11,7 +12,7 @@ import { makeStyles } from "../../theme";
 //   visible, onClose
 //   onSelect(item)   "settings". Called once the sheet has finished closing,
 //                    so the next screen doesn't slide in under it.
-export const MENU_ITEMS = [{ key: "settings", label: "Settings" }];
+export const MENU_ITEMS = [{ key: "settings", label: copy.menu.settings }];
 
 export default function HomeMenuSheet({ visible, onClose, onSelect }) {
   const styles = useStyles();

@@ -9,6 +9,8 @@ import PressableScale from "./PressableScale";
 //   gradient  key from theme gradients ("journal", "fitness", …) or a two-colour
 //             array (e.g. t.practiceGradients[season]); omit for a plain white card
 //   onPress / onLongPress   make it tappable with the 0.988 scale feedback
+//   accessible    false when the card holds its own buttons, so VoiceOver can
+//                 reach them (a tappable card is otherwise one element)
 //   style         outer box (margins, flex, width)
 //   contentStyle  inner padding/layout overrides
 //
@@ -21,6 +23,7 @@ export default function Card({
   onPress,
   onLongPress,
   accessibilityLabel,
+  accessible,
   style,
   contentStyle,
   children,
@@ -44,6 +47,7 @@ export default function Card({
       onPress={onPress}
       onLongPress={onLongPress}
       accessibilityLabel={accessibilityLabel}
+      accessible={accessible}
       style={[isPrimary ? styles.shadow : null, radiusStyle, style]}
     >
       <View style={[styles.clip, radiusStyle, !colors && styles.plain]}>

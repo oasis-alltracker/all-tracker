@@ -25,6 +25,7 @@ export default function PressableScale({
   disabled,
   style,
   accessibilityLabel,
+  accessible = true,
   accessibilityRole = "button",
   accessibilityState,
   hitSlop,
@@ -51,7 +52,8 @@ export default function PressableScale({
       onPressOut={() => {
         scale.value = withTiming(1, { duration: DURATION_MS });
       }}
-      accessibilityRole={accessibilityRole}
+      accessible={accessible}
+      accessibilityRole={accessible ? accessibilityRole : undefined}
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ ...accessibilityState, disabled: !!disabled }}
       style={[style, animatedStyle]}

@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "../../components/ui/Text";
 import { ScreenHeader } from "../../components/ui";
 import { makeStyles } from "../../theme";
+import { copy } from "./copy";
 
 // Stand-in for the journal until Stream J rebuilds it (the old journal lived
 // in the cut Mood & Sleep section). Temporary: never ships.
@@ -12,9 +13,9 @@ export default function JournalHolding({ navigation }) {
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.screen, { paddingTop: insets.top + 8 }]}>
-      <ScreenHeader title="Journal" onBack={() => navigation.goBack()} />
+      <ScreenHeader title={copy.journal.title} onBack={() => navigation.goBack()} />
       <View style={styles.body}>
-        <Text style={styles.text}>Journal is being rebuilt.</Text>
+        <Text style={styles.text}>{copy.journal.holding}</Text>
       </View>
     </View>
   );

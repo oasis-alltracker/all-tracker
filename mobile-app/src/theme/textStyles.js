@@ -64,6 +64,8 @@ export const baseText = {
   habitPill: { fontFamily: fonts.sansLight, fontSize: 12 },
   habitPillMore: { fontFamily: fonts.sans, fontSize: 12 },
   habitPillBadge: { fontFamily: fonts.sansMedium, fontSize: 11 }, // counted "3/8"
+  taskDate: { fontFamily: fonts.sansLight, fontSize: 12 }, // due date on a task row
+  taskDateStrong: { fontFamily: fonts.sans, fontSize: 12 }, // today, past due
   fulfilledCheck: { fontFamily: fonts.sansMedium, fontSize: 10 }, // ✓ in the 18px card check
   completionCheck: { fontFamily: fonts.sans, fontSize: 28 }, // ✓ in the 72px completion check
   habitToggleCheck: { fontFamily: fonts.sansMedium, fontSize: 12 },

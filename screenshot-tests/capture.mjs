@@ -218,18 +218,26 @@ for (const key of only) {
   common = true;
 }
 
-// 3. Home: each season without an intention, then Building with one and with
-// the menu open.
+// 3. Home: each season with sample habits and tasks, then with none. Building
+// also with an intention, a ticked task, everything done, and the menu open.
 for (const key of only) {
   const page = await open(`view=home&season=${key}&name=${SAMPLE.name}`);
   await shot(page, `home-${key}`);
   await page.close();
+  const empty = await open(`view=home&season=${key}&name=${SAMPLE.name}&state=empty`);
+  await shot(empty, `home-${key}-empty`);
+  await empty.close();
 }
 if (only.includes("building")) {
   const q = (extra) => `view=home&season=building&name=${SAMPLE.name}&${extra}`;
   const withIntention = await open(q(`intention=${encodeURIComponent(SAMPLE.intention.building)}`));
   await shot(withIntention, "home-building-intention");
   await withIntention.close();
+  for (const state of ["ticked", "done"]) {
+    const page = await open(q(`state=${state}`));
+    await shot(page, `home-building-${state}`);
+    await page.close();
+  }
   const menu = await open(q("menu=1"));
   await shot(menu, "home-building-menu");
   await menu.close();
